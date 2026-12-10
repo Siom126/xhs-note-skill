@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智芯神元 · 小红书构图参考 01｜亲子手账风</title>
+<style>
+  @font-face{font-family:"NotoSC";src:local("Noto Sans SC"),local("NotoSansSC-VF");font-weight:100 900;font-display:swap}
+  :root{
+    --s:.40;
+    --ink:#4A2E1B; --ink2:#6E4B31; --cream:#FBF2DF; --paper:#FFFDF6;
+    --kraft:#E6CDA5; --kraft2:#D9B98C; --orange:#DD741C; --yellow:#F7C948;
+    --green:#5E7D4A; --red:#C24B36;
+    --sans:"NotoSC","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    --kai:"KaiTi","STKaiti","KaiTi_GB2312",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#15171C;color:#EDEDED;font-family:var(--sans)}
+  body{overflow-x:hidden}
+  .chrome{max-width:100%;padding:26px 34px 0}
+  .chrome h1{font-size:24px;font-weight:800;letter-spacing:.02em}
+  .chrome h1 span{color:#F7C948}
+  .chrome .sub{margin-top:8px;font-size:13px;line-height:1.7;color:#A9ADB8;max-width:1100px}
+  .rulebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .rulebar b{font-size:12px;font-weight:600;color:#D9DCE3;background:#22252C;border:1px solid #333845;border-radius:999px;padding:5px 11px}
+  .rulebar b i{font-style:normal;color:#F7C948;margin-right:5px}
+  .toolbar{display:flex;align-items:center;gap:14px;margin:16px 0 4px;font-size:12px;color:#9AA0AC}
+  .toolbar input[type=range]{width:180px;accent-color:#F7C948}
+  .toolbar button{background:#262A33;border:1px solid #3A3F4C;color:#E8E9EE;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .toolbar button:hover{background:#323744}
+  .toolbar .val{color:#F7C948;min-width:38px}
+  .toolbar a{color:#9AA0AC;text-decoration:none;border-bottom:1px dotted #555}
+  .deck{display:flex;gap:26px;align-items:flex-start;overflow-x:auto;padding:18px 34px 30px;scroll-snap-type:x proximity}
+  .deck::-webkit-scrollbar{height:10px}
+  .deck::-webkit-scrollbar-thumb{background:#3A3F4C;border-radius:6px}
+  .item{flex:0 0 auto;scroll-snap-align:start}
+  .item .label{font-size:12px;color:#A9ADB8;margin:0 0 9px 3px;display:flex;gap:8px;align-items:center}
+  .item .label b{color:#F1E7CF;font-weight:700}
+  .item .label em{font-style:normal;color:#6F7686}
+  .item .label .pin{color:#F7C948;border:1px solid #6A5A2B;background:#2B2718;border-radius:4px;padding:1px 6px;font-size:10px}
+  .frame{width:calc(1080px * var(--s));height:calc(1440px * var(--s));position:relative}
+  .card{width:1080px;height:1440px;transform:scale(var(--s));transform-origin:top left;position:relative;overflow:hidden;background:var(--kraft);font-family:var(--sans);color:var(--ink)}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E")}
+  .paper{position:absolute;inset:26px;background:var(--cream);border-radius:20px;border:2px dashed rgba(74,46,27,.30);overflow:hidden}
+  .paper::before{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(120,80,40,.045) 0 1px,transparent 1px 4px)}
+  .inner{position:absolute;inset:0;padding:64px 70px}
+  .logo{width:302px;height:auto;display:block}
+  .stamp{position:absolute;right:64px;top:58px;width:150px;height:150px;border:2px dashed rgba(74,46,27,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(9deg);color:var(--ink2);font-family:var(--kai)}
+  .stamp b{font-family:var(--sans);font-size:22px;letter-spacing:.04em}
+  .stamp span{font-size:16px;margin-top:2px}
+  .stamp i{font-style:normal;font-size:11px;letter-spacing:.14em;margin-top:6px;color:#8A6A4A}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:25px;font-weight:600;color:#8A5A2B;letter-spacing:.02em}
+  .eyebrow::before{content:"";width:34px;height:3px;background:var(--orange);border-radius:2px}
+  h1.display{font-size:124px;line-height:1.06;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+  .mark{display:inline-block;background:linear-gradient(180deg,transparent 60%,var(--yellow) 60%,var(--yellow) 91%,transparent 91%);padding:0 8px;margin-left:-8px}
+  .sub{font-family:var(--kai);font-size:39px;line-height:1.55;color:#5C3D26}
+  .polaroid{background:#fff;padding:14px 14px 54px;box-shadow:0 16px 34px rgba(74,46,27,.22);position:absolute}
+  .polaroid .ph{width:100%;height:100%;object-fit:cover;display:block;background:#ddd}
+  .polaroid .cap{position:absolute;left:16px;right:16px;bottom:14px;font-family:var(--kai);font-size:23px;color:#6B4A2F;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tape{position:absolute;width:168px;height:42px;background:linear-gradient(100deg,rgba(255,255,255,.55),rgba(210,178,124,.72));box-shadow:0 2px 5px rgba(74,46,27,.16);clip-path:polygon(2% 4%,98% 0,100% 94%,0 100%);z-index:6}
+  .tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+  .ip-peek{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+  .ip-peek img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 20px rgba(74,46,27,.18))}
+  .bubble{position:absolute;z-index:12;background:#FFF6E6;border:2px solid #4A2E1B;border-radius:18px;padding:12px 18px;font-family:var(--kai);font-size:26px;color:#4A2E1B;box-shadow:0 6px 0 rgba(74,46,27,.16);transform:rotate(3deg)}
+  .bubble::after{content:"";position:absolute;left:24px;bottom:-12px;width:18px;height:18px;background:#FFF6E6;border-right:2px solid #4A2E1B;border-bottom:2px solid #4A2E1B;transform:rotate(45deg)}
+  .ip-sticker{position:absolute;z-index:8;background:var(--paper);border:2px dashed rgba(74,46,27,.45);border-radius:50%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:0 14px 30px rgba(74,46,27,.20)}
+  .ip-sticker img{width:86%;height:auto;display:block;margin-bottom:-4%}
+  .ip-sticker .tag{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:16px;letter-spacing:.12em;color:#8A5A2B;font-weight:700;white-space:nowrap}
+  .foot{position:absolute;left:70px;right:70px;bottom:52px;display:flex;align-items:flex-end;justify-content:space-between;border-top:2px dashed rgba(74,46,27,.28);padding-top:18px}
+  .foot .brand{font-size:24px;font-weight:800;letter-spacing:.04em;color:#5C3D26}
+  .foot .brand small{display:block;font-family:var(--kai);font-size:19px;font-weight:400;color:#8A6A4A;letter-spacing:.02em;margin-top:4px}
+  .foot .no{font-size:22px;font-weight:800;color:#8A6A4A;letter-spacing:.08em}
+  .kicker{display:inline-block;background:var(--orange);color:#FFF6E6;font-size:22px;font-weight:700;letter-spacing:.12em;padding:7px 16px;border-radius:6px;transform:rotate(-1.2deg)}
+  h2.page{font-size:82px;line-height:1.12;font-weight:900;letter-spacing:-.03em;margin-top:22px}
+  h2.page em{font-style:normal;color:var(--orange)}
+  .note{font-family:var(--kai);font-size:28px;color:#7A5638}
+  .doodle{position:absolute;pointer-events:none;opacity:.85}
+  .sticky{position:absolute;background:#FBE27B;box-shadow:3px 7px 16px rgba(74,46,27,.18);padding:24px 22px;font-family:var(--kai);font-size:29px;line-height:1.45;color:#4E3A18}
+  .sticky:nth-child(2){background:#F6C9A5}
+  .sticky:nth-child(3){background:#CFE0B8}
+  .sticky::before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-3deg);width:70px;height:24px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .timeline{position:absolute;left:70px;top:400px;width:470px}
+  .tl-item{position:relative;padding:0 0 46px 78px}
+  .tl-item::before{content:"";position:absolute;left:24px;top:54px;bottom:4px;width:2px;background:repeating-linear-gradient(180deg,#C79A62 0 8px,transparent 8px 16px)}
+  .tl-item:last-child::before{display:none}
+  .tl-no{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:.02em}
+  .tl-item h3{font-size:34px;font-weight:900;letter-spacing:-.01em}
+  .tl-item p{font-family:var(--kai);font-size:26px;color:#6B4A2F;margin-top:6px;line-height:1.45}
+  .grid2{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .ph-card{position:relative;background:#fff;padding:10px 10px 42px;box-shadow:0 12px 24px rgba(74,46,27,.18)}
+  .ph-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+  .ph-card b{position:absolute;left:14px;bottom:11px;font-size:19px;font-weight:700;color:#6B4A2F;letter-spacing:.02em}
+  .loop{display:flex;align-items:center;gap:12px}
+  .loop span{font-size:23px;font-weight:800;color:#5C3D26;background:#F3E1BE;border:1.5px dashed #B98A54;border-radius:999px;padding:7px 16px}
+  .loop i{font-style:normal;color:var(--orange);font-size:24px;font-weight:900}
+  .ba{position:absolute;left:70px;right:70px;top:400px}
+  .ba-row{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;margin-bottom:22px}
+  .ba-row .b,.ba-row .a{font-size:34px;font-weight:800;padding:20px 26px;border-radius:12px;letter-spacing:-.01em}
+  .ba-row .b{background:#EFE0C6;color:#8A6A4A;text-align:right}
+  .ba-row .a{background:#4A2E1B;color:#FFF6E6}
+  .ba-row .arw{text-align:center;font-size:30px;color:var(--orange);font-weight:900}
+  .cta-panel{position:absolute;left:70px;right:70px;top:560px;background:var(--ink);border-radius:22px;padding:44px 54px;color:#FFF6E6;box-shadow:0 22px 44px rgba(40,24,10,.28)}
+  .cta-panel h3{font-size:66px;line-height:1.15;font-weight:900;letter-spacing:-.02em}
+  .cta-panel p{font-family:var(--kai);font-size:29px;color:#E9D3AE;margin-top:16px;line-height:1.5}
+  .cta-panel .btns{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .cta-panel .btns b{font-size:22px;background:#FFF1D6;color:#4A2E1B;border-radius:999px;padding:10px 20px;letter-spacing:.03em}
+  .cta-panel .btns b.hot{background:var(--orange);color:#fff}
+  .cta-panel .tiny{position:absolute;right:38px;bottom:28px;font-family:var(--kai);font-size:19px;color:#B99568}
+  .page-no{position:absolute;right:70px;bottom:44px;font-size:20px;font-weight:800;color:#8A6A4A;letter-spacing:.1em}
+  .solo .chrome,.solo .toolbar{display:none}
+  .solo .deck{padding:0;gap:0;overflow:visible}
+  .solo .item .label,.solo .foot-note{display:none}
+  .solo .card{transform:none}
+  .solo .frame{width:1080px;height:1440px}
+  .solo body,.solo{background:#000;overflow:auto}
+  .foot-note{text-align:center;font-size:12px;color:#6F7686;padding:0 34px 40px;line-height:1.8}
+  @media (max-width:700px){.chrome{padding:18px}.deck{padding:14px 18px 24px}.chrome h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <h1>智芯神元 · 小红书构图参考 <span>01 / 亲子手账风</span></h1>
+  <p class="sub">牛皮纸手账 + 拍立得 + 大字，情绪优先。六页固定骨架：封面 → 行程 → 现场 → 课堂 → 变化 → 行动。本页只做构图评审，卡内文案为示意，正式交付会按主题重写。</p>
+  <div class="rulebar">
+    <b><i>01</i>每个主题 6 张</b><b><i>02</i>只有首图含 logo + IP</b><b><i>03</i>后 5 张为带文字版式图</b><b><i>04</i>另附中英文生图提示词</b><b><i>05</i>1080×1440 · 3:4</b>
+  </div>
+  <div class="toolbar">
+    <span>缩放</span><input id="zoom" type="range" min="22" max="70" value="40"><span class="val" id="zv">40%</span>
+    <button id="fit">适应窗口</button>
+    <span>← 左右滚动看 6 张 →</span>
+    <a href="02-研学活动风.html">研学活动风 →</a><a href="03-资讯播报风.html">资讯播报风 →</a>
+  </div>
+</div>
+<div class="deck" id="deck">
+
+<!-- ================= P1 封面：唯一含 logo + IP ================= -->
+<div class="item">
+  <div class="label"><b>P1 封面</b><span class="pin">唯一含 logo + IP</span><em>情绪钩子 + 大图 + IP 咬合</em></div>
+  <div class="frame"><section class="card p1">
+    <div class="paper">
+      <div class="inner">
+        <img class="logo" src="assets/logo/logo-color.png" alt="智芯神元 logo">
+        <div class="stamp"><b>周末亲子</b><span>半日场</span><i>6–12 岁 · 家长陪同</i></div>
+
+        <div style="position:absolute;left:70px;top:206px;width:640px">
+          <div class="eyebrow">智芯神元 · 周末亲子场</div>
+          <h1 class="display" style="margin-top:20px;font-size:110px">周末，<br><span class="mark">孩子不想走</span></h1>
+          <p class="sub" style="margin-top:26px;width:480px;font-size:34px">机器狗、机械臂、AI 项目课<br>把前沿科技，放到孩子手边</p>
+        </div>
+
+        <!-- IP 从照片后面探出来，不是贴纸 -->
+        <div class="ip-peek" style="right:260px;top:530px;width:250px;height:190px">
+          <img src="assets/ip/ip-front.png" alt="智芯神元 IP 形象" style="object-fit:cover;object-position:top">
+        </div>
+        <div class="bubble" style="right:150px;top:462px">它真的会翻跟头</div>
+
+        <figure class="polaroid" style="left:70px;top:720px;width:640px;height:527px;transform:rotate(-1.4deg);z-index:7">
+          <img class="ph" src="assets/photos/dog.jpg" alt="孩子与机器狗互动">
+          <span class="tape" style="left:220px;top:-22px;transform:rotate(-3deg)"></span>
+          <figcaption class="cap">机器狗一进场，孩子就围上去了</figcaption>
+        </figure>
+
+        <div class="foot">
+          <div class="brand">智芯神元 · AI 科创基地<small>深圳龙岗 · 6–12 岁 · 周末亲子场</small></div>
+          <div class="no">01 / 06</div>
+        </div>
+      </div>
+    </div>
+  </section></div>
+</div>
+
+<!-- ================= P2 行程 ================= -->
+<div class="item">
+  <div class="label"><b>P2 行程</b><em>四站时间轴 + 两张完整现场图</em></div>
+  <div class="frame"><section class="card p2">
+    <div class="paper"><div class="inner">
+      <span class="kicker">亲子半日</span>
+      <h2 class="page">半日，跑了 <em>4 站</em></h2>
+
+      <div class="timeline" style="top:392px;width:500px">
+        <div class="tl-item"><span class="tl-no">01</span><h3>到馆 · 先看一圈</h3><p>不急着讲，先让孩子自己找问题</p></div>
+        <div class="tl-item"><span class="tl-no">02</span><h3>机器狗 · 敢伸手了</h3><p>从躲着看到蹲下来摸，没花多久</p></div>
+        <div class="tl-item"><span class="tl-no">03</span><h3>机械臂 · 自己启动</h3><p>第一次按下按钮，眼睛一直盯着夹爪</p></div>
+        <div class="tl-item"><span class="tl-no">04</span><h3>AI 项目课 · 问不停</h3><p>“它怎么知道前面有东西？”问题一个接一个</p></div>
+      </div>
+
+      <figure class="polaroid" style="right:52px;top:360px;width:430px;height:369px;transform:rotate(2deg)">
+        <img class="ph" src="assets/photos/entry.jpg" alt="孩子入馆">
+        <span class="tape" style="left:140px;top:-20px;transform:rotate(4deg)"></span>
+        <figcaption class="cap">到馆 · 先自己看一圈</figcaption>
+      </figure>
+      <figure class="polaroid" style="right:52px;top:760px;width:430px;height:369px;transform:rotate(-1.8deg)">
+        <img class="ph" src="assets/photos/touch.jpg" alt="孩子伸手摸机器狗">
+        <span class="tape" style="left:140px;top:-20px;transform:rotate(-5deg)"></span>
+        <figcaption class="cap">现场 · 第一次伸手</figcaption>
+      </figure>
+
+      <div style="position:absolute;left:70px;right:70px;bottom:126px;display:flex;align-items:center;justify-content:space-between;border-top:2px dashed rgba(74,46,27,.28);padding-top:22px">
+        <p class="note">一站一站动手，比走马观花强</p>
+        <div class="loop"><span>看</span><i>→</i><span>试</span><i>→</i><span>调</span><i>→</i><span>复盘</span></div>
+      </div>
+      <div class="page-no">02 / 06</div>
+    </div></div>
+  </section></div>
+</div>
+
+<!-- ================= P3 现场 ================= -->
+<div class="item">
+  <div class="label"><b>P3 现场</b><em>一张大图占 61.8% + 三张便签</em></div>
+  <div class="frame"><section class="card p3">
+    <div class="paper"><div class="inner">
+      <span class="kicker">现场</span>
+      <h2 class="page">老师讲到哪，<br>手就跟到哪</h2>
+
+      <figure class="polaroid" style="left:70px;top:398px;width:700px;height:572px;transform:rotate(-1.2deg)">
+        <img class="ph" src="assets/photos/arm.jpg" alt="机械臂演示现场">
+        <span class="tape" style="left:260px;top:-22px;transform:rotate(-2deg)"></span>
+        <figcaption class="cap">机械臂演示 · 孩子轮流上手</figcaption>
+      </figure>
+
+      <div class="sticky" style="right:54px;top:410px;width:238px;transform:rotate(3deg)">围成一圈<br>看老师演示</div>
+      <div class="sticky" style="right:96px;top:638px;width:238px;transform:rotate(-2deg)">轮到自己<br>先愣一下再按</div>
+      <div class="sticky" style="right:48px;top:866px;width:238px;transform:rotate(2deg)">没夹起来<br>就再来一次</div>
+
+      <p class="note" style="position:absolute;left:70px;bottom:140px;width:650px;line-height:1.6">不追求一次成功。失败了，老师只问一句：<br>“你觉得是哪里没对上？”</p>
+      <div class="page-no">03 / 06</div>
+    </div></div>
+  </section></div>
+</div>
+
+<!-- ================= P4 课堂 ================= -->
+<div class="item">
+  <div class="label"><b>P4 课堂</b><em>2×2 完整现场图 + 四步循环</em></div>
+  <div class="frame"><section class="card p4">
+    <div class="paper"><div class="inner">
+      <span class="kicker">AI 项目课</span>
+      <h2 class="page">看一遍，试一遍，<br><em>再调一遍</em></h2>
+
+      <div class="grid2" style="left:70px;top:356px;width:900px">
+        <div class="ph-card" style="transform:rotate(-.8deg)"><img src="assets/photos/aiwall.jpg" alt="AI 科普墙"><b>AI 科普墙 · 先看懂</b></div>
+        <div class="ph-card" style="transform:rotate(.9deg)"><img src="assets/photos/explain.jpg" alt="老师讲解原理"><b>原理讲解 · 听得懂</b></div>
+        <div class="ph-card" style="transform:rotate(.7deg)"><img src="assets/photos/track.jpg" alt="机器人赛道"><b>机器人赛道 · 自己跑</b></div>
+        <div class="ph-card" style="transform:rotate(-.6deg)"><img src="assets/photos/car.jpg" alt="孩子调试机器人小车"><b>自己调车 · 再试一次</b></div>
+      </div>
+
+      <div style="position:absolute;left:70px;right:70px;bottom:130px;display:flex;align-items:center;justify-content:space-between">
+        <p class="note" style="width:460px;line-height:1.55">AI 项目课不是听讲座：<br>提问 → 动手 → 复盘，孩子始终在操作。</p>
+        <div class="loop"><span>看</span><i>→</i><span>试</span><i>→</i><span>调</span><i>→</i><span>复盘</span></div>
+      </div>
+      <div class="page-no">04 / 06</div>
+    </div></div>
+  </section></div>
+</div>
+
+<!-- ================= P5 变化 ================= -->
+<div class="item">
+  <div class="label"><b>P5 变化</b><em>来之前 / 走之后：两张完整图对照</em></div>
+  <div class="frame"><section class="card p5">
+    <div class="paper"><div class="inner">
+      <span class="kicker">我们看到的</span>
+      <h2 class="page">来之前 <em>→</em> 走之后</h2>
+
+      <div style="position:absolute;left:70px;top:430px"><span class="eyebrow">来之前</span></div>
+      <div style="position:absolute;left:580px;top:430px"><span class="eyebrow" style="color:#8A5A2B">走之后</span></div>
+
+      <figure class="polaroid" style="left:70px;top:474px;width:430px;height:369px;transform:rotate(-2deg)">
+        <img class="ph" src="assets/photos/entry.jpg" alt="来之前">
+        <span class="tape" style="left:140px;top:-20px"></span>
+        <figcaption class="cap">来之前 · 只敢看</figcaption>
+      </figure>
+
+      <figure class="polaroid" style="left:580px;top:474px;width:430px;height:369px;transform:rotate(1.6deg)">
+        <img class="ph" src="assets/photos/car.jpg" alt="走之后">
+        <span class="tape" style="left:140px;top:-20px;transform:rotate(4deg)"></span>
+        <figcaption class="cap">走之后 · 自己调</figcaption>
+      </figure>
+
+      <div style="position:absolute;left:500px;top:612px;font-size:58px;font-weight:900;color:var(--orange);z-index:9">→</div>
+
+      <div style="position:absolute;left:70px;top:872px;width:430px;font-family:var(--kai);font-size:30px;line-height:1.45;color:#8A6A4A">“怕碰坏，只敢看。”</div>
+      <div style="position:absolute;left:580px;top:872px;width:430px;font-family:var(--kai);font-size:30px;line-height:1.45;color:#4A2E1B">“我再试一次。”</div>
+
+      <div class="sticky" style="left:70px;top:1030px;width:470px;transform:rotate(-1.2deg);font-size:30px">同一批孩子，同一个上午。<br>变化不在成绩单上，在眼神和手上。</div>
+      <p class="note" style="position:absolute;right:60px;top:1042px;width:380px;line-height:1.6">我们记录的，不是“学会了”，<br>是“还想再来一次”。</p>
+      <div class="page-no">05 / 06</div>
+    </div></div>
+  </section></div>
+</div>
+
+<!-- ================= P6 行动 ================= -->
+<div class="item">
+  <div class="label"><b>P6 行动</b><em>家长 CTA，不含 logo / IP</em></div>
+  <div class="frame"><section class="card p6">
+    <div class="paper"><div class="inner">
+      <span class="kicker">周末亲子场</span>
+      <h2 class="page">这个周末，<br>带他来试一次</h2>
+
+      <div class="cta-panel" style="top:452px;padding:38px 48px">
+        <h3 style="font-size:58px">先约时间，<br>再选项目</h3>
+        <p>周末亲子半日 · 家长陪同<br>机器狗 / 机械臂 / AI 项目课</p>
+        <div class="btns"><b>怎么约</b><b>几点的场</b><b class="hot">停车方便吗</b></div>
+        <span class="tiny">6–12 岁 · 需提前预约</span>
+      </div>
+
+      <div style="position:absolute;left:70px;right:70px;top:900px;display:flex;align-items:stretch;gap:14px">
+        <div style="flex:1;border:2px dashed #C9A87A;border-radius:16px;background:#FFF8E8;padding:18px 20px"><div style="font-family:var(--kai);font-size:18px;color:#A67A48">STEP 01</div><div style="font-size:27px;font-weight:900;color:#4A2E1B;margin-top:4px">选时间</div><div style="font-family:var(--kai);font-size:19px;color:#8A6A4A;margin-top:4px">周末上午 / 下午</div></div>
+        <div style="display:flex;align-items:center;font-size:30px;color:#C9A87A;font-weight:900">→</div>
+        <div style="flex:1;border:2px dashed #C9A87A;border-radius:16px;background:#FFF8E8;padding:18px 20px"><div style="font-family:var(--kai);font-size:18px;color:#A67A48">STEP 02</div><div style="font-size:27px;font-weight:900;color:#4A2E1B;margin-top:4px">选项目</div><div style="font-family:var(--kai);font-size:19px;color:#8A6A4A;margin-top:4px">机器人 / 机械臂 / AI</div></div>
+        <div style="display:flex;align-items:center;font-size:30px;color:#C9A87A;font-weight:900">→</div>
+        <div style="flex:1;border:2px dashed #C9A87A;border-radius:16px;background:#FFF8E8;padding:18px 20px"><div style="font-family:var(--kai);font-size:18px;color:#A67A48">STEP 03</div><div style="font-size:27px;font-weight:900;color:#4A2E1B;margin-top:4px">到场</div><div style="font-family:var(--kai);font-size:19px;color:#8A6A4A;margin-top:4px">报名字 · 直接开玩</div></div>
+      </div>
+
+      <div style="position:absolute;left:70px;right:70px;bottom:92px;display:flex;align-items:center;justify-content:space-between">
+        <p class="note">后台私信「<b style="font-family:var(--sans);font-size:30px;color:var(--orange)">周末</b>」<br>备注：孩子年龄 + 人数</p>
+        <div style="text-align:right"><div style="font-size:26px;font-weight:900;color:#5C3D26">智芯神元 · 深圳龙岗</div><div style="font-family:var(--kai);font-size:20px;color:#8A6A4A;margin-top:6px">AI 科创基地 · 周末亲子场</div></div>
+      </div>
+      <div class="page-no">06 / 06</div>
+    </div></div>
+  </section></div>
+</div>
+</div>
+<div class="foot-note">单文件 HTML · 图片为本地相对路径，整个「构图参考」文件夹一起移动即可正常显示。卡内文案为版式示意，不构成机构承诺；正式素材包会替换为过审文案。</div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const deck=document.getElementById('deck');
+const zoom=document.getElementById('zoom'), zv=document.getElementById('zv');
+function setScale(v){document.documentElement.style.setProperty('--s',v/100);if(zv)zv.textContent=v+'%';if(zoom)zoom.value=v}
+if(q.has('only')){
+  document.body.classList.add('solo');
+  const n=parseInt(q.get('only'),10);
+  [...deck.children].forEach((el,i)=>{if(i!==n-1)el.remove()});
+  setScale(parseFloat(q.get('s')||'1')*100);
+  document.querySelectorAll('.frame').forEach(f=>{f.style.width='1080px';f.style.height='1440px'});
+}else{
+  zoom.addEventListener('input',e=>setScale(+e.target.value));
+  document.getElementById('fit').addEventListener('click',()=>{
+    const avail=window.innerWidth-34*2-26*5;
+    setScale(Math.max(22,Math.min(55,Math.floor(avail/6/1080*100))));
+  });
+}
+</script>
+</body>
+</html>
+
+

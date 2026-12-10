@@ -1,4 +1,0 @@
-interface:
-  display_name: "智芯神元小红书笔记"
-  short_description: "按主题生成三套智芯神元小红书笔记，每套六张配图与双语提示词"
-  default_prompt: "用 $create-zhixin-xhs 围绕周末 AI 体验课制作三套小红书笔记，第一套用亲子风，活动照片位于 [填写路径]。"
