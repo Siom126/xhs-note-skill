@@ -1,0 +1,13 @@
+{
+  "theme": "<主题>",
+  "style": "study",
+  "art_direction": "冷调纪实，24–35mm，现场光 + 蓝色实用光，低饱和，细颗粒",
+  "pages": [
+    { "n": 1, "role": "建立", "shot": "wide", "lens": "24mm", "aperture": "f/4", "text_side": "left", "brand": true },
+    { "n": 2, "role": "靠近", "shot": "medium", "lens": "35mm", "aperture": "f/2.8", "text_side": "right", "brand": false },
+    { "n": 3, "role": "过程", "shot": "medium", "lens": "35mm", "aperture": "f/2.8", "text_side": "left", "brand": false },
+    { "n": 4, "role": "细节", "shot": "close", "lens": "50mm", "aperture": "f/2.2", "text_side": "top", "brand": false },
+    { "n": 5, "role": "反应", "shot": "medium", "lens": "50mm", "aperture": "f/2", "text_side": "right", "brand": false },
+    { "n": 6, "role": "落点", "shot": "wide", "lens": "35mm", "aperture": "f/4", "text_side": "bottom", "brand": false }
+  ]
+}

@@ -1,19 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "assets_root": "D:\\C_OPS_Skill3",
   "output_dir": "D:\\C_OPS_Skill3\\素材包",
   "account": "给深圳龙岗 6–12 岁家长，提供能上手的 AI 科创课",
   "course": "AI 项目课 · 半天研学",
   "picks": {
     "logo_color": "D:\\C_OPS_Skill3\\logo.png",
-    "logo_white": "D:\\C_OPS_Skill3\\构图参考\\assets\\logo\\logo-white.png",
-    "ip_front": "D:\\C_OPS_Skill3\\构图参考\\assets\\ip\\ip-front.png",
-    "ip_side": "D:\\C_OPS_Skill3\\构图参考\\assets\\ip\\ip-side.png",
-    "ip_back": "D:\\C_OPS_Skill3\\构图参考\\assets\\ip\\ip-back.png"
+    "logo_white": null,
+    "ip_front": "D:\\C_OPS_Skill3\\IP三视图.png",
+    "ip_side": null,
+    "ip_back": null
   },
-  "defaults": {
-    "style": "all",
-    "city": "深圳龙岗",
-    "age": "6–12 岁"
-  }
+  "defaults": { "style": "all", "mode": "prompts", "city": "深圳龙岗", "age": "6–12 岁" }
 }
