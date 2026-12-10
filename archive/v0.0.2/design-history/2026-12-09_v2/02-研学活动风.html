@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智芯神元 · 小红书构图参考 02｜研学活动风</title>
+<style>
+  @font-face{font-family:"NotoSC";src:local("Noto Sans SC"),local("NotoSansSC-VF");font-weight:100 900;font-display:swap}
+  :root{--s:.40;--blue:#1B4FD8;--deep:#0A2266;--navy:#071A3A;--cyan:#55DCFB;--ice:#CFE6FF;--yellow:#FFD60A;--paper:#FFFFFF;--ink:#0B1B3A;
+    --sans:"NotoSC","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#101319;color:#EDEDED;font-family:var(--sans)}
+  body{overflow-x:hidden}
+  .chrome{max-width:100%;padding:26px 34px 0}
+  .chrome h1{font-size:24px;font-weight:800}
+  .chrome h1 span{color:var(--cyan)}
+  .chrome .sub{margin-top:8px;font-size:13px;line-height:1.7;color:#A9ADB8;max-width:1100px}
+  .rulebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .rulebar b{font-size:12px;font-weight:600;color:#D9DCE3;background:#1B2029;border:1px solid #2E3542;border-radius:999px;padding:5px 11px}
+  .rulebar b i{font-style:normal;color:var(--yellow);margin-right:5px}
+  .toolbar{display:flex;align-items:center;gap:14px;margin:16px 0 4px;font-size:12px;color:#9AA0AC}
+  .toolbar input[type=range]{width:180px;accent-color:var(--cyan)}
+  .toolbar button{background:#20262F;border:1px solid #333B49;color:#E8E9EE;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .toolbar button:hover{background:#2B3340}
+  .toolbar .val{color:var(--cyan);min-width:38px}
+  .toolbar a{color:#9AA0AC;text-decoration:none;border-bottom:1px dotted #555}
+  .deck{display:flex;gap:26px;align-items:flex-start;overflow-x:auto;padding:18px 34px 30px;scroll-snap-type:x proximity}
+  .deck::-webkit-scrollbar{height:10px}.deck::-webkit-scrollbar-thumb{background:#333B49;border-radius:6px}
+  .item{flex:0 0 auto;scroll-snap-align:start}
+  .item .label{font-size:12px;color:#A9ADB8;margin:0 0 9px 3px;display:flex;gap:8px;align-items:center}
+  .item .label b{color:#EAF4FF;font-weight:700}
+  .item .label em{font-style:normal;color:#6F7686}
+  .item .label .pin{color:#071A3A;background:var(--yellow);border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800}
+  .frame{width:calc(1080px * var(--s));height:calc(1440px * var(--s));position:relative}
+  .card{width:1080px;height:1440px;transform:scale(var(--s));transform-origin:top left;position:relative;overflow:hidden;color:#fff;font-family:var(--sans);
+    background:radial-gradient(120% 90% at 78% 8%,#2A62F0 0%,#1641B8 42%,#0B2A7A 100%)}
+  .card .grid{position:absolute;inset:0;opacity:.10;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:72px 72px;pointer-events:none}
+  .circuit{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+  .top{position:absolute;left:54px;right:54px;top:44px;height:92px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.22);z-index:5}
+  .top .logo{height:62px;width:auto;display:block}
+  .top .lefttag{display:flex;flex-direction:column;line-height:1.25}.top .lefttag b{font-size:23px;font-weight:900;letter-spacing:.08em;color:#fff}.top .lefttag span{font-size:12px;letter-spacing:.22em;color:#9CC0FF;margin-top:4px}
+  .top .mid{display:flex;align-items:center;gap:16px;font-size:22px;letter-spacing:.34em;font-weight:700;color:#EAF4FF}
+  .top .mid::before,.top .mid::after{content:"";width:26px;height:1px;background:rgba(255,255,255,.45)}
+  .top .right{font-size:18px;letter-spacing:.12em;color:#BBD4FF;text-align:right;line-height:1.5}
+  .top .right b{color:var(--yellow)}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.2em;color:var(--yellow)}
+  .kicker::before{content:"";width:28px;height:4px;background:var(--yellow)}
+  h1.cover{font-size:104px;line-height:1.07;font-weight:900;letter-spacing:-.035em;color:#fff}
+  h1.cover em{font-style:normal;position:relative;color:var(--yellow);padding:0 6px}
+  h1.cover em::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:10px;background:rgba(255,214,10,.24);border-radius:4px}
+  .cover-sub{font-size:31px;line-height:1.6;color:var(--ice);font-weight:400}
+  .cover-sub b{color:#fff;font-weight:800}
+  .cover-photo{position:absolute;left:64px;top:900px;width:640px;height:427px;border-radius:22px;overflow:hidden;z-index:5;border:2px solid rgba(255,255,255,.28);box-shadow:0 30px 60px rgba(0,10,40,.4)}
+  .cover-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover-photo .cap{position:absolute;left:18px;bottom:16px;background:rgba(7,26,58,.82);color:#EAF4FF;font-size:17px;font-weight:700;padding:7px 12px;border-radius:6px;letter-spacing:.04em}
+  .ip-wrap{position:absolute;right:34px;top:286px;width:352px;height:500px;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+  .ip-glow{position:absolute;left:50%;top:52%;width:380px;height:380px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,rgba(85,220,251,.55) 0%,rgba(85,220,251,.18) 45%,transparent 70%);filter:blur(6px)}
+  .ip-wrap img{position:relative;width:100%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,10,40,.45))}
+  .sheet{position:absolute;left:54px;right:54px;bottom:52px;background:var(--paper);border-radius:30px;color:var(--ink);
+    box-shadow:0 -8px 0 rgba(255,255,255,.10),0 30px 60px rgba(0,10,40,.35);z-index:3;padding:46px 48px}
+  .sheet .tab{position:absolute;left:38px;top:-27px;background:var(--yellow);color:#071A3A;font-size:21px;font-weight:900;letter-spacing:.12em;padding:10px 20px;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .sheet h2{font-size:46px;font-weight:900;letter-spacing:-.02em;color:#0B1B3A}
+  .sheet h2 em{font-style:normal;color:var(--blue)}
+  .sheet .lede{font-size:21px;color:#41527A;margin-top:8px;line-height:1.55}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{background:#0A2E8A;color:#CFE6FF;font-size:18px;font-weight:700;border-radius:8px;padding:8px 14px;letter-spacing:.04em;white-space:nowrap}
+  .chip.cy{background:var(--cyan);color:#062B45}
+  .page-head{position:absolute;left:64px;right:64px;top:168px;z-index:4}
+  .page-head h2{font-size:78px;line-height:1.14;font-weight:900;letter-spacing:-.035em;margin-top:20px;color:#fff}
+  .page-head h2 em{font-style:normal;color:var(--yellow)}
+  .page-head .sub{margin-top:16px;font-size:26px;color:var(--ice);line-height:1.5}
+  .st-row{display:flex;align-items:flex-start;gap:26px;position:relative}
+  .st-row:not(:last-child)::after{content:"↓";position:absolute;left:104px;bottom:-25px;font-size:20px;font-weight:900;color:#1B4FD8;background:#fff;width:24px;height:24px;line-height:22px;text-align:center;border-radius:50%;border:1px solid #C9D7F0;z-index:3}
+  .st-no{font-size:52px;font-weight:900;color:#BBD4FF;line-height:1;letter-spacing:-.04em;min-width:76px;-webkit-text-stroke:2px #1B4FD8;color:transparent}
+  .st-row h3{font-size:32px;font-weight:900;letter-spacing:-.01em;color:#0B1B3A}
+  .st-row p{font-size:20px;line-height:1.55;color:#41527A;margin-top:6px}
+  .st-row .tag{margin-left:auto;background:#E8F1FF;color:#1446B0;font-size:17px;font-weight:800;padding:6px 12px;border-radius:6px;white-space:nowrap}
+  .ph{position:relative;overflow:hidden;border-radius:14px;background:#0A2E8A}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph .lbl{position:absolute;left:12px;bottom:12px;background:rgba(7,26,58,.82);color:#EAF4FF;font-size:16px;font-weight:700;padding:5px 10px;border-radius:5px;letter-spacing:.04em;backdrop-filter:blur(3px)}
+  .ph .no{position:absolute;right:12px;top:12px;background:var(--yellow);color:#071A3A;font-size:15px;font-weight:900;padding:3px 8px;border-radius:4px}
+  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .photo-grid .ph{height:333px;border:2px solid rgba(85,220,251,.45)}
+  .bottom-bar{position:absolute;left:54px;right:54px;bottom:50px;height:96px;border-radius:18px;background:#071A3A;display:flex;align-items:center;justify-content:space-between;padding:0 34px;z-index:4;border:1px solid rgba(85,220,251,.35)}
+  .bottom-bar .t{font-size:22px;font-weight:800;color:#EAF4FF;letter-spacing:.03em}
+  .bottom-bar .chips .chip{font-size:16px;padding:6px 12px}
+  .big-steps{display:flex;gap:14px}
+  .big-steps .step{flex:1;background:#F2F7FF;border:1px solid #D6E4FF;border-radius:16px;padding:24px 22px}
+  .big-steps .step b{display:block;font-size:44px;font-weight:900;color:#1B4FD8;line-height:1}
+  .big-steps .step h4{font-size:25px;font-weight:900;margin-top:12px;color:#0B1B3A}
+  .big-steps .step p{font-size:18px;line-height:1.55;color:#41527A;margin-top:8px}
+  .page-no{position:absolute;right:56px;top:96px;font-size:17px;letter-spacing:.16em;color:#9CC0FF;z-index:5}
+  .quote-band{background:#0A2E8A;color:#fff;border-radius:14px;padding:22px 26px;font-size:26px;font-weight:800;line-height:1.45;letter-spacing:.01em}
+  .quote-band em{font-style:normal;color:var(--yellow)}
+  .foot-note{text-align:center;font-size:12px;color:#6F7686;padding:0 34px 40px;line-height:1.8}
+  .solo .chrome,.solo .toolbar{display:none}
+  .solo .deck{padding:0;gap:0;overflow:visible}
+  .solo .item .label,.solo .foot-note{display:none}
+  .solo .card{transform:none}.solo .frame{width:1080px;height:1440px}
+  .solo body,.solo{background:#000;overflow:auto}
+  @media (max-width:700px){.chrome{padding:18px}.deck{padding:14px 18px 24px}.chrome h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <h1>智芯神元 · 小红书构图参考 <span>02 / 研学活动风</span></h1>
+  <p class="sub">宝蓝底 + 白色窗口卡 + 现场网格，信息优先、实拍优先。与亲子风的差别：不用手账、不靠情绪大字，靠「行程 / 支持 / 课堂 / 状态」四块硬信息说服学校与家长。</p>
+  <div class="rulebar">
+    <b><i>01</i>每个主题 6 张</b><b><i>02</i>只有首图含 logo + IP</b><b><i>03</i>后 5 张为带文字版式图</b><b><i>04</i>另附中英文生图提示词</b><b><i>05</i>1080×1440 · 3:4</b>
+  </div>
+  <div class="toolbar">
+    <span>缩放</span><input id="zoom" type="range" min="22" max="70" value="40"><span class="val" id="zv">40%</span>
+    <button id="fit">适应窗口</button>
+    <span>← 左右滚动看 6 张 →</span>
+    <a href="01-亲子手账风.html">← 亲子手账风</a><a href="03-资讯播报风.html">资讯播报风 →</a>
+  </div>
+</div>
+<div class="deck" id="deck">
+
+<!-- ===== P1 封面 ===== -->
+<div class="item">
+  <div class="label"><b>P1 封面</b><span class="pin">唯一含 logo + IP</span><em>大标题 + 整张现场图 + IP 站在图沿</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".55">
+      <path d="M0 210 H180 V120 H320"/><path d="M1080 330 H920 V440 H800"/><path d="M0 980 H120 V1080 H260"/>
+      <path d="M1080 900 H980 V820 H860"/><path d="M760 1440 V1310 H640"/><path d="M0 620 H90 V520 H180"/></g>
+      <g fill="#55DCFB"><circle cx="320" cy="120" r="5"/><circle cx="800" cy="440" r="5"/><circle cx="260" cy="1080" r="5"/><circle cx="860" cy="820" r="5"/><circle cx="640" cy="1310" r="5"/><circle cx="180" cy="520" r="5"/></g></svg>
+
+    <div class="top">
+      <img class="logo" src="assets/logo/logo-white.png" alt="智芯神元 logo">
+      <div class="mid">芯的AI密报</div>
+      <div class="right">研学实录 <b>/ 04</b><br><span style="font-size:13px;letter-spacing:.08em">MEILIAN × ZHIXIN · 2026.12</span></div>
+    </div>
+
+    <div style="position:absolute;left:64px;top:196px;width:640px;z-index:4">
+      <span class="kicker">美莲小学 · 每周半天计划</span>
+      <h1 class="cover" style="margin-top:24px;font-size:96px">半天研学<br>怎样才<em>不虚</em></h1>
+      <p class="cover-sub" style="margin-top:28px"><b>4 站行程</b>，孩子全程在动手<br>把前沿科技，搬到孩子手边 · <b>6–12 岁</b></p>
+    </div>
+
+    <div class="ip-wrap" style="right:376px;top:710px;width:250px;height:320px;z-index:2">
+      <span class="ip-glow" style="top:46%"></span>
+      <img src="assets/ip/ip-side.png" alt="智芯神元 IP 形象" style="height:100%;width:100%;object-fit:cover;object-position:top">
+    </div>
+
+    <div class="cover-photo">
+      <img src="assets/photos/venue.jpg" alt="美莲小学研学现场">
+      <span class="cap">美莲小学 · 半天研学现场</span>
+    </div>
+
+    <div class="page-no" style="z-index:7">01 / 06</div>
+  </section></div>
+</div>
+
+<!-- ===== P2 行程 ===== -->
+<div class="item">
+  <div class="label"><b>P2 行程拆解</b><em>每一站一张图，流程看得见</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".45"><path d="M0 300 H140 V200 H260"/><path d="M1080 560 H940 V660 H820"/><path d="M0 1080 H160 V1180 H300"/></g><g fill="#55DCFB"><circle cx="260" cy="200" r="5"/><circle cx="820" cy="660" r="5"/><circle cx="300" cy="1180" r="5"/></g></svg>
+    <div class="top"><div class="lefttag"><b>研学实录</b><span>MEILIAN × AI</span></div><div class="mid">芯的AI密报</div><div class="right">NO. <b>04</b></div></div>
+    <div class="page-head">
+      <span class="kicker">行程拆解 / ITINERARY</span>
+      <h2>4 站，<em>站站有动作</em></h2>
+      <p class="sub">学校最怕“下车拍照、上车睡觉”。每一站都配一张现场图，拆成一个动作。</p>
+    </div>
+    <div class="sheet" style="top:430px;padding:34px 38px">
+      <div class="tab">四站怎么走</div>
+      <div style="display:flex;flex-direction:column;gap:24px;margin-top:14px">
+        <div class="st-row" style="align-items:center">
+          <div class="ph" style="width:220px;height:165px;flex:none"><img src="assets/photos/entry.jpg" alt="入馆"><span class="no">01</span></div>
+          <div style="flex:1"><h3>到馆｜先建立问题</h3><p>不急着讲知识，先让孩子自己看：这个地方是做什么的？</p></div>
+          <span class="tag">观察</span>
+        </div>
+        <div class="st-row" style="align-items:center">
+          <div class="ph" style="width:220px;height:165px;flex:none"><img src="assets/photos/dog.jpg" alt="机器狗"><span class="no">02</span></div>
+          <div style="flex:1"><h3>机器狗｜从观察到触摸</h3><p>先看它跑、跳、翻，再蹲下来摸一次，恐惧感就没了。</p></div>
+          <span class="tag">互动</span>
+        </div>
+        <div class="st-row" style="align-items:center">
+          <div class="ph" style="width:220px;height:165px;flex:none"><img src="assets/photos/arm.jpg" alt="机械臂"><span class="no">03</span></div>
+          <div style="flex:1"><h3>机械臂｜从演示到启动</h3><p>老师演示一遍，孩子自己按一次启动，夹起来才算数。</p></div>
+          <span class="tag">上手</span>
+        </div>
+        <div class="st-row" style="align-items:center">
+          <div class="ph" style="width:220px;height:165px;flex:none"><img src="assets/photos/aiwall.jpg" alt="AI 课堂"><span class="no">04</span></div>
+          <div style="flex:1"><h3>AI 项目课｜从回答到提问</h3><p>讲原理不如先做一遍，问题自然就冒出来了。</p></div>
+          <span class="tag">复盘</span>
+        </div>
+      </div>
+      <p class="lede" style="margin-top:22px">四张图，就是四个动作：看、摸、按、问。<span style="font-weight:800;color:#0B1B3A">孩子不是旁观者。</span></p>
+    </div>
+    <div class="page-no">02 / 06</div>
+  </section></div>
+</div>
+
+<!-- ===== P3 现场支持 ===== -->
+<div class="item">
+  <div class="label"><b>P3 现场支持</b><em>2×2 完整实拍 + 标签</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".45"><path d="M0 260 H120 V360 H260"/><path d="M1080 300 H980 V400 H860"/><path d="M0 1160 H140 V1260 H280"/></g><g fill="#55DCFB"><circle cx="260" cy="360" r="5"/><circle cx="860" cy="400" r="5"/><circle cx="280" cy="1260" r="5"/></g></svg>
+    <div class="top"><div class="lefttag"><b>研学实录</b><span>MEILIAN × AI</span></div><div class="mid">芯的AI密报</div><div class="right">NO. <b>04</b></div></div>
+    <div class="page-head">
+      <span class="kicker">现场支持 / ON SITE</span>
+      <h2>孩子动手，<em>现场兜底</em></h2>
+      <p class="sub">讲解、分组、轮转、复盘，四个动作托住整场。</p>
+    </div>
+    <div class="sheet" style="top:430px;padding:30px">
+      <div class="photo-grid">
+        <div class="ph"><img src="assets/photos/entry.jpg" alt="入馆"><span class="no">01</span><span class="lbl">入馆 · 先分组</span></div>
+        <div class="ph"><img src="assets/photos/dog.jpg" alt="机器狗互动"><span class="no">02</span><span class="lbl">互动 · 敢伸手</span></div>
+        <div class="ph"><img src="assets/photos/arm.jpg" alt="机械臂讲解"><span class="no">03</span><span class="lbl">讲解 · 讲到点上</span></div>
+        <div class="ph"><img src="assets/photos/track.jpg" alt="机器人赛道"><span class="no">04</span><span class="lbl">赛道 · 自己跑</span></div>
+      </div>
+      <div class="chips" style="margin-top:24px"><span class="chip cy">讲解</span><span class="chip">分组</span><span class="chip">轮转</span><span class="chip">复盘</span><span class="chip" style="margin-left:auto">每个孩子都轮到</span></div>
+      <div style="margin-top:18px;background:#0A2E8A;border-radius:14px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+        <span style="font-size:22px;font-weight:900;color:#EAF4FF">现场兜底：讲解 / 分组 / 轮转 / 复盘</span>
+        <span style="font-size:20px;font-weight:900;color:#FFD60A;white-space:nowrap">每个孩子都轮到 →</span>
+      </div>
+    </div>
+    <div class="page-no">03 / 06</div>
+  </section></div>
+</div>
+
+<!-- ===== P4 AI 课堂 ===== -->
+<div class="item">
+  <div class="label"><b>P4 AI 课堂</b><em>两张完整大图 + 三步结构</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".45"><path d="M0 220 H150 V320 H280"/><path d="M1080 420 H920 V520 H800"/><path d="M0 1200 H120 V1300 H240"/></g><g fill="#55DCFB"><circle cx="280" cy="320" r="5"/><circle cx="800" cy="520" r="5"/><circle cx="240" cy="1300" r="5"/></g></svg>
+    <div class="top"><div class="lefttag"><b>研学实录</b><span>MEILIAN × AI</span></div><div class="mid">芯的AI密报</div><div class="right">NO. <b>04</b></div></div>
+    <div class="page-head">
+      <span class="kicker">课堂结构 / CLASS</span>
+      <h2>不是讲座，<em>是工作台</em></h2>
+      <p class="sub">看懂 → 上手 → 复盘，AI 项目课三步走完才算上过。</p>
+    </div>
+    <div class="sheet" style="top:430px;padding:32px">
+      <div style="display:grid;grid-template-columns:560px 1fr;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="ph" style="height:420px"><img src="assets/photos/explain.jpg" alt="AI 科普墙前讲解"><span class="lbl">01 · 先看懂：墙上是什么</span></div>
+          <div class="ph" style="height:420px"><img src="assets/photos/aiwall.jpg" alt="AI 科普墙"><span class="lbl">02 · 再看原理：它怎么动</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;justify-content:space-between">
+          <div style="background:#F2F7FF;border:1px solid #D6E4FF;border-radius:14px;padding:22px 20px"><b style="font-size:36px;font-weight:900;color:#1B4FD8;line-height:1">01</b><h4 style="font-size:25px;font-weight:900;margin-top:8px">看懂</h4><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:6px">墙上是什么、机器怎么动，先建立直觉。</p></div>
+          <div style="background:#F2F7FF;border:1px solid #D6E4FF;border-radius:14px;padding:22px 20px"><b style="font-size:36px;font-weight:900;color:#1B4FD8;line-height:1">02</b><h4 style="font-size:25px;font-weight:900;margin-top:8px">上手</h4><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:6px">每人按一次、调一次，失败了就再来。</p></div>
+          <div style="background:#F2F7FF;border:1px solid #D6E4FF;border-radius:14px;padding:22px 20px"><b style="font-size:36px;font-weight:900;color:#1B4FD8;line-height:1">03</b><h4 style="font-size:25px;font-weight:900;margin-top:8px">复盘</h4><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:6px">说清楚“我刚才改了什么”，比答对题重要。</p></div>
+          <div class="chip cy" style="font-size:17px;justify-content:center">AI 项目课 · 6–12 岁</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-no">04 / 06</div>
+  </section></div>
+</div>
+
+<!-- ===== P5 孩子状态 ===== -->
+<div class="item">
+  <div class="label"><b>P5 孩子状态</b><em>三连拍 + 完整合影 + 观察</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".45"><path d="M0 250 H140 V350 H260"/><path d="M1080 380 H940 V480 H820"/><path d="M0 1180 H140 V1280 H260"/></g><g fill="#55DCFB"><circle cx="260" cy="350" r="5"/><circle cx="820" cy="480" r="5"/><circle cx="260" cy="1280" r="5"/></g></svg>
+    <div class="top"><div class="lefttag"><b>研学实录</b><span>MEILIAN × AI</span></div><div class="mid">芯的AI密报</div><div class="right">NO. <b>04</b></div></div>
+    <div class="page-head">
+      <span class="kicker">孩子状态 / FIELD NOTES</span>
+      <h2>眼睛亮了，<em>手也停不下来</em></h2>
+      <p class="sub">不看成绩单，看这半天里孩子的三个瞬间。</p>
+    </div>
+    <div class="sheet" style="top:430px;padding:30px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div><div class="ph" style="height:219px"><img src="assets/photos/excited.jpg" alt="举手"><span class="lbl">抢答 · 手举得最高</span></div><p style="font-size:18px;color:#41527A;line-height:1.5;margin-top:10px">问题一抛出来，先举手再思考。</p></div>
+        <div><div class="ph" style="height:219px"><img src="assets/photos/car.jpg" alt="调试小车"><span class="lbl">调试 · 自己找原因</span></div><p style="font-size:18px;color:#41527A;line-height:1.5;margin-top:10px">车跑偏了，蹲下来看轮子。</p></div>
+        <div><div class="ph" style="height:219px"><img src="assets/photos/dino.jpg" alt="恐龙展区"><span class="lbl">参观 · 问题一个接一个</span></div><p style="font-size:18px;color:#41527A;line-height:1.5;margin-top:10px">“它为什么会动？”追着老师问。</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:500px 1fr;gap:24px;margin-top:20px">
+        <div class="ph" style="height:333px"><img src="assets/photos/group.jpg" alt="班级合影"><span class="lbl">结束 · 在基地门口合一张影</span></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="quote-band">从“看别人玩”，<br>到“<em>我自己来</em>”。<br><span style="font-size:17px;font-weight:400;color:#BBD4FF">——我们的现场笔记</span></div>
+          <p style="font-size:17px;color:#41527A;line-height:1.55">不记录姓名，不做学员个案，只记录现场发生的动作。</p>
+          <div style="background:#071A3A;border-radius:12px;padding:16px 20px"><div style="font-size:17px;color:#BBD4FF;font-weight:700">家长最常问：半天，会不会耽误学习？</div><div style="font-size:19px;font-weight:900;color:#FFD60A;margin-top:6px">不占正课 · 回校还能接着讲</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="page-no">05 / 06</div>
+  </section></div>
+</div>
+
+<!-- ===== P6 合作 ===== -->
+<div class="item">
+  <div class="label"><b>P6 合作方式</b><em>三步合作，不含 logo / IP</em></div>
+  <div class="frame"><section class="card">
+    <div class="grid"></div>
+    <svg class="circuit" viewBox="0 0 1080 1440" fill="none"><g stroke="#55DCFB" stroke-width="2" opacity=".45"><path d="M0 240 H130 V340 H260"/><path d="M1080 520 H950 V620 H830"/><path d="M0 1200 H160 V1300 H300"/></g><g fill="#55DCFB"><circle cx="260" cy="340" r="5"/><circle cx="830" cy="620" r="5"/><circle cx="300" cy="1300" r="5"/></g></svg>
+    <div class="top"><div class="lefttag"><b>研学实录</b><span>MEILIAN × AI</span></div><div class="mid">芯的AI密报</div><div class="right">NO. <b>04</b></div></div>
+    <div class="page-head">
+      <span class="kicker">合作方式 / COOPERATION</span>
+      <h2>把 AI 研学，<em>排进你们的半天</em></h2>
+      <p class="sub">整班定制，按年级排课，按班级轮转。</p>
+    </div>
+    <div class="sheet" style="top:470px;padding:46px">
+      <div class="big-steps">
+        <div class="step"><b>01</b><h4>说需求</h4><p>年级、人数、可用的半天，先对齐边界。</p></div>
+        <div class="step"><b>02</b><h4>出方案</h4><p>按课时拆站点，给到行程与安全说明。</p></div>
+        <div class="step"><b>03</b><h4>到场执行</h4><p>讲解、分组、轮转，现场按方案走。</p></div>
+      </div>
+      <div style="margin-top:34px;border-top:1px dashed #C9D7F0;padding-top:28px;display:flex;gap:14px;flex-wrap:wrap">
+        <span class="chip">6–12 岁</span><span class="chip">整班定制</span><span class="chip">半天 / 一天</span><span class="chip">对公合作</span><span class="chip">可开票</span>
+      </div>
+      <div style="margin-top:34px;background:#0A2E8A;border-radius:16px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:20px;color:#BBD4FF;letter-spacing:.08em">联系智芯神元</div><div style="font-size:30px;font-weight:900;color:#fff;margin-top:6px">后台私信「<span style="color:#FFD60A">研学</span>」</div></div>
+        <div style="text-align:right;font-size:18px;color:#BBD4FF;line-height:1.7">备注：学校 + 年级<br>深圳龙岗 · AI 科创基地</div>
+      </div>
+      <div style="margin-top:30px;border-top:1px solid #DCE7F8;display:grid;grid-template-columns:repeat(3,1fr);gap:0">
+        <div style="padding:22px 24px 0 0"><b style="font-size:22px;font-weight:900;color:#0B1B3A">半天够吗？</b><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:8px">够。4 站按课时压缩，重点站在动手。</p></div>
+        <div style="padding:22px 24px 0 24px;border-left:1px solid #DCE7F8"><b style="font-size:22px;font-weight:900;color:#0B1B3A">安全怎么管？</b><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:8px">讲解、分组、轮转，现场按班级盯场。</p></div>
+        <div style="padding:22px 0 0 24px;border-left:1px solid #DCE7F8"><b style="font-size:22px;font-weight:900;color:#0B1B3A">怎么结算？</b><p style="font-size:18px;color:#41527A;line-height:1.55;margin-top:8px">对公合作，走合同，可开票。</p></div>
+      </div>
+      <p style="font-size:18px;color:#7183A8;margin-top:22px;line-height:1.6">以上为合作流程示意；具体课时、费用与安全方案以双方确认的书面方案为准。</p>
+      <div style="position:absolute;left:34px;right:34px;bottom:28px;background:#071A3A;border-radius:14px;padding:18px 26px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:22px;font-weight:800;color:#EAF4FF">先定一个半天，剩下的我们来排。</span>
+        <span style="font-size:20px;font-weight:900;color:#FFD60A">后台私信「研学」→</span>
+      </div>
+    </div>    <div class="page-no">06 / 06</div>
+  </section></div>
+</div>
+</div>
+<div class="foot-note">单文件 HTML · 图片为本地相对路径，整个「构图参考」文件夹一起移动即可正常显示。卡内文案为版式示意，不构成机构承诺。</div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const deck=document.getElementById('deck');
+const zoom=document.getElementById('zoom'), zv=document.getElementById('zv');
+function setScale(v){document.documentElement.style.setProperty('--s',v/100);if(zv)zv.textContent=v+'%';if(zoom)zoom.value=v}
+if(q.has('only')){
+  document.body.classList.add('solo');
+  const n=parseInt(q.get('only'),10);
+  [...deck.children].forEach((el,i)=>{if(i!==n-1)el.remove()});
+  setScale(parseFloat(q.get('s')||'1')*100);
+  document.querySelectorAll('.frame').forEach(f=>{f.style.width='1080px';f.style.height='1440px'});
+}else{
+  zoom.addEventListener('input',e=>setScale(+e.target.value));
+  document.getElementById('fit').addEventListener('click',()=>{
+    const avail=window.innerWidth-34*2-26*5;
+    setScale(Math.max(22,Math.min(55,Math.floor(avail/6/1080*100))));
+  });
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
