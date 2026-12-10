@@ -1,0 +1,4 @@
+interface:
+  display_name: "小红书六图笔记"
+  short_description: "用本次实拍和选定风格交付小红书六张成图、笔记文案及逐页中英文提示词"
+  default_prompt: "用 $xhs-note 根据本次实拍照片目录做一套小红书六图笔记，风格选研学。"
