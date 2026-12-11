@@ -1,0 +1,109 @@
+/* 只给原有亲子构图加材质，版式继续由 composition.css 控制。 */
+.parent .page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../assets/cream-wool-felt.png") center / 76cqw auto repeat;
+  filter: grayscale(1) contrast(1.35);
+  mix-blend-mode: multiply;
+  opacity: .72;
+}
+
+.parent .action::before {
+  filter: grayscale(1) invert(1) contrast(1.16);
+  mix-blend-mode: screen;
+  opacity: .48;
+}
+
+.parent .pic::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 .45cqw #ffe9c4bd, inset 0 0 1.1cqw #fff0d64d;
+  pointer-events: none;
+}
+
+.parent :is(.lead, .arrival, .closing) .pic.a::before {
+  box-shadow: inset 0 0 1.25cqw #ffeace80;
+}
+
+.parent .title {
+  text-shadow: 0 .14cqw .21cqw #fff1d5a6, 0 -.1cqw .16cqw #773b342b;
+}
+
+.parent .action .title {
+  text-shadow: 0 .18cqw .33cqw #1e100b8c;
+}
+
+/* 手账装饰固定在原有留白和照片边缘。 */
+.parent .page::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: 3;
+  inset: auto;
+  pointer-events: none;
+}
+
+.parent :is(.lead, .arrival, .atlas)::after {
+  width: 13cqw;
+  height: 3.65cqw;
+  background-color: var(--tape-color);
+  background-image: repeating-linear-gradient(110deg, #fff6e98f 0 1.1cqw, transparent 1.1cqw 2.35cqw);
+  clip-path: polygon(0 0, 100% 0, 95% 22%, 100% 42%, 95% 63%, 100% 82%, 98% 100%, 0 100%, 4% 79%, 0 59%, 4% 39%, 0 19%);
+  opacity: .94;
+}
+
+.parent .lead::after {
+  --tape-color: #e8a864;
+  top: 8.4%;
+  right: 8%;
+  transform: rotate(9deg);
+}
+
+.parent .arrival::after {
+  --tape-color: #aab58a;
+  top: 54.9%;
+  right: 7.5%;
+  transform: rotate(10deg);
+}
+
+.parent .atlas::after {
+  --tape-color: #d39579;
+  top: 23.7%;
+  right: 7%;
+  transform: rotate(-8deg);
+}
+
+.parent :is(.action, .portrait)::after {
+  width: 7.5cqw;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #ffd486ba, #e0964cbf), url("../assets/cream-wool-felt.png") center / 20cqw;
+  clip-path: polygon(50% 0, 62% 32%, 100% 36%, 71% 61%, 79% 100%, 50% 79%, 19% 100%, 28% 62%, 0 36%, 37% 32%);
+}
+
+.parent .action::after {
+  top: 53.3%;
+  right: 9%;
+  transform: rotate(14deg);
+}
+
+.parent .portrait::after {
+  top: 10%;
+  right: 12%;
+  transform: rotate(-14deg);
+}
+
+.parent .closing::after {
+  top: 70%;
+  right: 8.6%;
+  width: 4.6cqw;
+  height: 9.4cqw;
+  border: 1.15cqw double #b47b42;
+  border-radius: 50px;
+  box-shadow: inset 0 0 .25cqw #fff3d1, .3cqw .25cqw .5cqw #59301565;
+  transform: rotate(22deg);
+}

@@ -109,7 +109,12 @@ def export_pages(pages, photo_dir, style, logo, ip, output):
     browser = next((p for p in choices if p and Path(p).is_file()), None)
     if not browser:
         raise ValueError("需要本地 Chromium/Chrome/Edge，可用 XHS_BROWSER 指定程序路径")
-    css = (Path(__file__).resolve().parents[1]/"references/composition.css").read_text(encoding="utf8")
+    references = Path(__file__).resolve().parents[1] / "references"
+    css = (references / "composition.css").read_text(encoding="utf8")
+    finish = ""
+    if style == "parent":
+        stylesheet = (references / "parent-felt.css").resolve(strict=True).as_uri()
+        finish = f'<link rel="stylesheet" href="{stylesheet}">'
     common = ('@page{size:1080px 1440px;margin:0}*{box-sizing:border-box}body{margin:0;'
               'font:15px/1.5 "Microsoft YaHei",sans-serif;print-color-adjust:exact}'
               '.frame{width:1080px;break-inside:avoid}.frame+.frame{break-before:page}')
@@ -118,7 +123,10 @@ def export_pages(pages, photo_dir, style, logo, ip, output):
     with TemporaryDirectory(dir=output.parent) as temp:
         folder = Path(temp)
         document, pdf = folder/"note.html", folder/"note.pdf"
-        document.write_text('<!doctype html><meta charset="utf-8"><style>'+common+css+'</style>'+html,encoding="utf8")
+        document.write_text(
+            '<!doctype html><meta charset="utf-8"><style>' + common + css + '</style>' + finish + html,
+            encoding="utf8",
+        )
         run = subprocess.run([browser, "--headless", "--disable-gpu", "--no-first-run",
                               f"--user-data-dir={folder/'profile'}", "--no-pdf-header-footer",
                               f"--print-to-pdf={pdf}", document.as_uri()], capture_output=True, timeout=120)

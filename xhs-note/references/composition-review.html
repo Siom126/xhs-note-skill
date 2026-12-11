@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书六页构图参考</title>
+<link rel="stylesheet" href="composition.css">
+<link rel="stylesheet" href="parent-felt.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eeede7;color:#292d2a;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:auto;padding:clamp(16px,4vw,48px)}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px);line-height:1.2}
+.intro{margin:0 0 16px;max-width:66ch}
+nav{display:flex;gap:8px;margin-bottom:20px}
+button{font:inherit;cursor:pointer;color:inherit}
+nav button,dialog button{border:1px solid #777a70;border-radius:4px;background:transparent;padding:6px 12px}
+nav button[aria-pressed=true]{background:#292d2a;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px}
+.review{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.zoom{border:0;background:transparent;text-decoration:underline;padding:0;white-space:nowrap}
+summary{margin-top:6px;cursor:pointer}
+details p{margin:.35em 0;color:#424640}
+.frame .placeholder{display:grid;place-items:center;padding:1.5cqw;background:#d6dfd9;color:#1f302b;text-align:center;font-size:3.2cqw;line-height:1.25;font-weight:700}
+.frame .placeholder.a{background:#b7cdc3;font-size:4.3cqw}
+.page .brand,.page .ip{display:grid;place-items:center;border:1px dashed currentColor;font-size:2.7cqw;line-height:1;text-align:center}
+.page .ip{width:13%;background:var(--paper);color:var(--ink);filter:none}
+.page .title{font-size:7.2cqw}
+.page.lead .title{font-size:8.15cqw}
+dialog{border:0;padding:10px;background:#eeede7;width:min(94vw,66vh,640px)}
+dialog::backdrop{background:#172023b8}
+dialog button{display:block;margin:0 0 8px auto}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>三风格六页构图参考</h1>
+<p class="intro">色块表示图位。切换风格查看每页主图、辅图与文字的关系，制作时换成本次活动素材。</p>
+<nav aria-label="选择风格"></nav>
+<section class="grid" aria-label="六页构图"></section>
+</main>
+<dialog aria-label="单页构图"><button type="button">关闭</button><div class="large"></div></dialog>
+<script>
+const styles = {
+  parent: {name:"亲子", pages:[
+    ["体验封面","lead","孩子先看见","什么？","文字点出可见的表情或动作。",["共同体验或孩子反应","环境或回应"],"优先选共同观察、孩子主动尝试或向大人分享的瞬间。"],
+    ["进入体验","arrival","跟着孩子","一起找","从进场环境过渡到第一眼的发现。",["入场宽景","注意的对象","指认或回应"],"宽景交代活动空间，辅图用孩子的视线、手势或大人的回应接下一页。"],
+    ["亲手尝试","action","这个环节","孩子怎么试？","标题写动作，短句补怎么陪。",["手、工具和目标","旁边怎么协助","操作细节"],"大人参与有实拍支撑时用对应照片，建议用可尝试的口吻。"],
+    ["看到的发现","portrait","换个角度","看到了什么？","把孩子的观察和实际对象连起来。",["观察对象与动作","另一角度","细节或发现"],"至少让读者能辨认被观察的对象，辅图补细节而非相似连拍。"],
+    ["陪孩子聊","atlas","发现以后","可以聊什么？","从可见反应引出一个具体问题。",["可见的反应","场景关系","同伴回应","新细节"],"文字可以写家长怎么问，实际对白需要记录支持。"],
+    ["家庭选择","closing","下一站","家庭怎么选？","给出可以按兴趣选择的下一步。",["主要体验","另一种选择"],"两图分别对应选项，选择可随活动与现有素材调整。"]
+  ]},
+  study: {name:"研学", pages:[
+    ["学习主题","lead","这次来","学什么？","标题说清学习对象或任务。",["学生与观察对象","任务或环境"],"人物、操作工具或观察目标至少有一项在首图清楚可辨。"],
+    ["活动组织","arrival","怎么进入","第一个环节？","图文交代集合、站位或参观动线。",["组织宽景","入口或集合","第一处观察点"],"宽景能交代师生和场地关系，按实际参观顺序选景。"],
+    ["参观环节","atlas","这个展区","重点看什么？","把不同观察对象按文字顺序排列。",["首要展项或任务","观察对象","设备细节","其他观察点"],"各展区可以独立讲一个知识点。根据图量选择主图或辅图。"],
+    ["讲解或操作","action","怎样看懂","这个环节？","说清一个知识点或观察方法。",["学生与设备","讲解指向","操作或观察细节"],"保留讲解者与对象的对应。有实际操作再展示步骤和工具。"],
+    ["参与记录","portrait","学生是","怎么参与的？","用照片中具体可见的动作作证。",["观察或操作动作","笔记或过程","作品如有"],"参观活动可用观察动作或任务记录呈现参与，有因果关系的任务再串起过程和成果。"],
+    ["延伸问题","closing","回班之后","还能追问什么？","从真实观察点带出下一步。",["班级活动宽景","问题对应的画面"],"让问题落在本次活动看见的对象，或补足一个真实可执行的对接入口。"]
+  ]},
+  news: {name:"资讯", pages:[
+    ["议题封面","lead","这件事","为何值得看？","大字提出读者关心的问题或观点。",["主题场景或对象","能辨认的细节"],"选能识别议题的画面，首屏只承担一个主要信息。"],
+    ["第一个例子","arrival","先从一处","看懂问题","第二页直接给一个具体例子。",["首个可读材料","局部放大","现场关联"],"从任务卡、展项说明或实拍中选一个轻易能读懂的材料。"],
+    ["标出重点","portrait","材料里","哪一处关键？","标题点出要点，批注指到对应位置。",["可读材料主图","关键局部","相关证据"],"保持题干、图例和关键字可读，圈注、下划线或局部放大选其一即可。"],
+    ["解释细节","action","这个细节","说明了什么？","短句解释读者为什么要看这里。",["第二份材料或细节","相关步骤","现场对应物"],"只解释材料实际能证明的部分，有来源的事实再补到正文。"],
+    ["补足关系","atlas","把两处信息","放在一起看","对照顺序与文字一致。",["关键材料或关系","对照一","对照二","补充信息"],"使用可比较的细节。中间几页可以按问题与信息强弱换序。"],
+    ["读者带走","closing","最后","带走什么？","用简短清单或具体问题收束。",["核心材料或全貌","方法对应的细节"],"用前文能支持的结论或可复用方法收尾，正文补背景、来源或日程。"]
+  ]}
+};
+const nav = document.querySelector("nav");
+const grid = document.querySelector(".grid");
+const dialog = document.querySelector("dialog");
+function poster(key, [role, layout, line1, line2, copy, slots]) {
+  const pictures = slots.map((slot, i) => '<figure class="pic placeholder ' + 'abcd'[i] + '">' + slot + '</figure>').join("");
+  const brand = layout === "lead" ? '<span class="brand">Logo 图位</span><span class="ip">IP 图位</span>' : "";
+  return '<div class="frame ' + key + '"><article class="page ' + layout + '" aria-label="' + role + '">' + pictures + brand +
+    '<h2 class="title"><span>' + line1 + '</span><em>' + line2 + '</em></h2><p class="copy">' + copy + '</p></article></div>';
+}
+function render(key) {
+  const {pages} = styles[key];
+  for (const button of nav.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.key === key));
+  grid.innerHTML = pages.map((page, i) => '<section><div class="review"><strong>P' + (i + 1) + '　' + page[0] +
+    '</strong><button class="zoom" type="button" data-index="' + i + '">放大本页</button></div>' + poster(key, page) +
+    '<details><summary>选图与图文要点</summary><p>' + page[6] + '</p></details></section>').join("");
+  for (const button of grid.querySelectorAll(".zoom")) button.onclick = () => {
+    dialog.querySelector(".large").innerHTML = poster(key, pages[Number(button.dataset.index)]);
+    dialog.showModal();
+  };
+}
+for (const [key, {name}] of Object.entries(styles)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.key = key;
+  button.textContent = name + "风";
+  button.onclick = () => render(key);
+  nav.append(button);
+}
+dialog.querySelector("button").onclick = () => dialog.close();
+dialog.onclose = () => dialog.querySelector(".large").replaceChildren();
+const selected = location.hash.slice(1);
+render(Object.hasOwn(styles, selected) ? selected : "parent");
+</script>
+</body>
+</html>

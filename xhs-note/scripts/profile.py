@@ -63,10 +63,10 @@ def image_paths(root):
                 yield path
 
 
-def check_asset(value, root):
+def check_asset(value, root=None):
     path = Path(value).expanduser().resolve(strict=True)
-    if not path.is_relative_to(root) or not path.is_file():
-        raise ValueError(f"品牌素材须位于固定素材根目录内：{path}")
+    if not path.is_file() or (root is not None and not path.is_relative_to(root)):
+        raise ValueError(f"品牌素材路径不可用：{path}")
     image_info(path)
     return path
 
@@ -135,9 +135,8 @@ def load_profile(workspace):
 
 def resolve_brand(workspace):
     profile = load_profile(workspace)
-    root = directory(profile["assets_root"], "固定素材根目录")
-    logo = check_asset(profile["logo"], root)
-    views = [check_asset(view, root) for view in profile["ip_views"]]
+    logo = check_asset(profile["logo"])
+    views = [check_asset(view) for view in profile["ip_views"]]
     return logo, views
 
 
@@ -151,9 +150,10 @@ def init_profile(args):
     if not account:
         raise ValueError("账号一句话定位不能为空")
 
-    logos, sheets = scan_brand(assets) if not (args.logo and args.ip) else ([], [])
+    explicit_views = [check_asset(view) for view in args.ip] if args.ip else []
+    logos, sheets = scan_brand(assets) if not (args.logo and explicit_views) else ([], [])
     logo = (
-        check_asset(args.logo, assets) if args.logo else unique_candidate(
+        check_asset(args.logo) if args.logo else unique_candidate(
             logos,
             lambda candidate: (
                 len(candidate.relative_to(assets).parts),
@@ -164,7 +164,7 @@ def init_profile(args):
         )
     )
     views = (
-        [check_asset(view, assets) for view in args.ip] if args.ip else unique_candidate(
+        explicit_views if explicit_views else unique_candidate(
             sheets, lambda group: len(group[0].relative_to(assets).parts), "IP 三视图", "--ip",
         )
     )
