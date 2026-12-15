@@ -1,6 +1,7 @@
 """Keep local note packages separate from versioned skill source."""
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ from profile import load_profile, style_id
 
 REPO = Path(__file__).resolve().parents[2]
 FOLDERS = {"parent": "亲子研学", "news": "AI教育科技资讯", "study": "研学活动记录"}
+SHOT_FIELDS = ("页码", "体验项目", "镜头编号", "原片相对路径", "新增信息")
 # Explicit list: no personal samples, output folders, local paths or images.
 SOURCES = tuple("xhs-note/" + name for name in (
     "SKILL.md", "agents/openai.yaml",
@@ -93,6 +95,47 @@ def paths(root, style, name):
     return result
 
 
+def check_shots(path):
+    """Check the maker's page-to-shot log. Visual identity and facts still need review."""
+    pages, illustrated, photos = set(), set(), set()
+    files, projects = {}, {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = csv.reader(stream, delimiter="\t")
+        if tuple(next(rows, [])) != SHOT_FIELDS:
+            raise ValueError("选片表表头应为 " + "、".join(SHOT_FIELDS))
+        for line, row in enumerate(rows, 2):
+            if not row:
+                continue
+            if len(row) != len(SHOT_FIELDS) or not all(v.strip() for v in row):
+                raise ValueError(f"选片表第 {line} 行请填满五列，空缺的项目或纯图解图位用 -")
+            page, project, shot, name, detail = (v.strip() for v in row)
+            if not re.fullmatch(r"[Pp]?0?[1-6]", page) or detail == "-":
+                raise ValueError(f"选片表第 {line} 行需要 01–06 页码和新增信息")
+            n = int(page[-1])
+            pages.add(n)
+            if shot == name == project == "-":
+                illustrated.add(n)
+                continue
+            source = Path(name.replace("\\", "/"))
+            if shot == "-" or name == "-" or source.anchor or ".." in source.parts or not source.suffix:
+                raise ValueError(f"选片表第 {line} 行需要镜头编号和原片相对路径")
+            photos.add(n)
+            shot = shot.casefold()
+            if files.setdefault(source.as_posix().casefold(), shot) != shot:
+                raise ValueError(f"选片表第 {line} 行同一原片需要沿用同一镜头编号")
+            if project != "-":
+                project = project.casefold()
+                if projects.setdefault(shot, project) != project:
+                    raise ValueError(f"选片表第 {line} 行同一镜头不能拆算多个项目")
+    if len(pages) != 6 or illustrated & photos:
+        raise ValueError("选片表须覆盖六页，有实拍的页面不登记为纯图解页")
+    count, topics = len(set(files.values())), len(set(projects.values()))
+    summary = f"独立实拍 {count} 张，实拍 {len(photos)} 页，纯图解 {len(illustrated)} 页，体验项目 {topics} 个"
+    if count < 4 or topics < 2:
+        raise ValueError(summary + "。请从同场补选，至少 4 个独立镜头和 2 个有实拍证据的体验项目")
+    return summary
+
+
 def start(root, style, topic, day):
     base = git("rev-parse", "HEAD")
     state = {"style": style, "base": base, "source": source_digest()}
@@ -109,9 +152,10 @@ def start(root, style, topic, day):
                 pass
         n += 1
     (work / "待交付").mkdir()
-    state.update(id=f"{style}/{name}", note=str(note), review=str(review))
+    (work / "选片表.tsv").write_text("\t".join(SHOT_FIELDS) + "\n", encoding="utf-8-sig")
+    state.update(id=f"{style}/{name}", note=str(note), review=str(review), shot_log=True)
     save(work, state, "制作中")
-    print("轮次", state["id"], "\n工作目录", work, "\n交付输入", work / "待交付")
+    print("轮次", state["id"], "\n工作目录", work, "\n逐页选片", work / "选片表.tsv", "\n交付输入", work / "待交付")
     return state["id"]
 
 
@@ -203,6 +247,9 @@ def finish(root, ident):
         return
     if state["source"] != source_digest():
         raise ValueError("本轮开始后 Skill 有改动，请用最新源码新开一轮")
+    if state.get("shot_log"):
+        state["coverage"] = check_shots(work / "选片表.tsv")
+        print("按选片记录核对", state["coverage"])
     source = work / "待交付"
     digest = fingerprint(source)
     if state.get("fingerprint", digest) != digest:
@@ -239,7 +286,11 @@ def main():
     new.add_argument("--topic", required=True)
     new.add_argument("--date", help="YYYYMMDD")
     sub.add_parser("finish").add_argument("id")
+    sub.add_parser("coverage", help="只检查选片表，不归档或升版").add_argument("table", type=Path)
     args = parser.parse_args()
+    if args.action == "coverage":
+        print(check_shots(args.table))
+        return
     root = destination()
     if args.action == "root":
         print(root)
