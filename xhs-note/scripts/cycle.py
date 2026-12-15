@@ -1,0 +1,253 @@
+"""Keep local note packages separate from versioned skill source."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import evaluate
+from package import publish, topic_slug
+from profile import load_profile, style_id
+
+
+REPO = Path(__file__).resolve().parents[2]
+FOLDERS = {"parent": "亲子研学", "news": "AI教育科技资讯", "study": "研学活动记录"}
+# Explicit list: no personal samples, output folders, local paths or images.
+SOURCES = tuple("xhs-note/" + name for name in (
+    "SKILL.md", "agents/openai.yaml",
+    "references/composition-review.html", "references/composition.css",
+    "references/evaluation.md",
+    "references/evaluation-template.md", "references/exhibit-research.md",
+    "references/production.md", "references/rules.md", "references/styles.md",
+    "references/cycle.md", "scripts/composition.py", "scripts/evaluate.py",
+    "scripts/package.py", "scripts/profile.py", "scripts/render.py", "scripts/cycle.py",
+))
+
+
+def git(*args):
+    result = subprocess.run(
+        ["git", "-c", f"safe.directory={REPO.as_posix()}", "-c", "credential.interactive=false",
+         "-c", "core.quotepath=false", *args], cwd=REPO, text=True, encoding="utf-8",
+        errors="replace", capture_output=True, timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or result.stdout.strip() or f"Git 操作失败 {args[0]}")
+    return result.stdout.strip()
+
+
+def destination():
+    path = Path(git("config", "--local", "--get", "xhs.outputRoot")).resolve(strict=True)
+    if path == REPO or REPO in path.parents or not path.is_dir():
+        raise ValueError("输出目录必须独立于 Skill 仓库")
+    if Path(load_profile(path)["archive_dir"]).resolve() != path / "02_试稿":
+        raise ValueError("账号存档目录与桌面项目的 02_试稿 不符")
+    return path
+
+
+def check_origin():
+    repo = git("config", "--local", "--get", "xhs.repository")
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        raise ValueError("请在本地仓库配置 xhs.repository")
+    expected = f"https://github.com/{repo}.git"
+    if (git("remote", "get-url", "--all", "origin") != expected or
+            git("remote", "get-url", "--push", "--all", "origin") != expected):
+        raise ValueError("远端与本项目绑定的 GitHub 仓库不一致")
+    return repo
+
+
+def source_digest():
+    digest = hashlib.sha256()
+    for name in SOURCES:
+        path = REPO / name
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError(f"源码文件无效 {name}")
+        digest.update(name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def next_tag(tags):
+    versions = [tuple(map(int, tag[1:].split("."))) for tag in tags
+                if re.fullmatch(r"v\d+\.\d+\.\d+", tag)]
+    major, minor, patch = max(versions, default=(0, 0, 0))
+    return f"v{major}.{minor}.{patch + 1}"
+
+
+def save(work, state, status):
+    state["status"] = status
+    with NamedTemporaryFile("w", dir=work, encoding="utf-8", delete=False) as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+    os.replace(f.name, work / "状态.json")
+
+
+def paths(root, style, name):
+    if style not in FOLDERS or not re.fullmatch(r"\d{8}_[\w-]+_v[1-9]\d*", name):
+        raise ValueError("轮次编号不正确")
+    result = tuple(root / sub / FOLDERS[style] / name for sub in ("04_生成历史", "02_试稿", "03_Eval"))
+    if any(p.resolve() != p for p in result):
+        raise ValueError("输出路径存在重定向")
+    return result
+
+
+def start(root, style, topic, day):
+    base = git("rev-parse", "HEAD")
+    state = {"style": style, "base": base, "source": source_digest()}
+    prefix = f"{day}_{topic_slug(topic)}"
+    n = 1
+    while True:
+        name = f"{prefix}_v{n}"
+        work, note, review = paths(root, style, name)
+        if not note.exists() and not review.exists():
+            try:
+                work.mkdir(parents=True)
+                break
+            except FileExistsError:
+                pass
+        n += 1
+    (work / "待交付").mkdir()
+    state.update(id=f"{style}/{name}", note=str(note), review=str(review))
+    save(work, state, "制作中")
+    print("轮次", state["id"], "\n工作目录", work, "\n交付输入", work / "待交付")
+    return state["id"]
+
+
+def fingerprint(path):
+    if path.is_symlink() or path.resolve() != path or any(
+            p.is_symlink() or p.resolve() != p for p in path.rglob("*")):
+        raise ValueError("请将九件套实际文件放入交付目录")
+    errors, digest = evaluate.inspect(path)
+    if errors:
+        raise ValueError("\n".join(errors))
+    return digest
+
+
+def remote_refs():
+    refs = {}
+    for line in git("ls-remote", "--refs", "origin", "refs/heads/main", "refs/tags/v*").splitlines():
+        sha, ref = line.split()
+        refs[ref] = sha
+    return refs
+
+
+def release(work, state):
+    repo = check_origin()
+    if git("branch", "--show-current") != "main":
+        raise ValueError("当前分支不是 main，保留本地成果，暂停升版")
+    base = state["base"]
+    head = git("rev-parse", "HEAD")
+    staged = set(git("diff", "--cached", "--name-only").splitlines())
+    if staged - set(SOURCES):
+        raise ValueError("暂存区含本轮范围外的文件，暂停升版")
+    if head == base and not git("status", "--porcelain", "--", *SOURCES):
+        save(work, state, "已归档，Skill 无变更")
+        return
+    refs = remote_refs()
+    main = "refs/heads/main"
+    if "tag" not in state:
+        if head != base or refs.get(main) != base:
+            raise ValueError("本轮开始后 main 变化，保留本地成果，请先核对远端")
+        state["tag"] = next_tag(key.split("/")[-1] for key in refs if key.startswith("refs/tags/"))
+        save(work, state, "待提交")
+    tag = state["tag"]
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise ValueError("版本号格式错误")
+    ref = "refs/tags/" + tag
+    message = f"chore(xhs-note): {tag} [{state['source'][:12]}]"
+    if head == base:
+        if refs.get(main) != base or ref in refs or git("tag", "--list", tag):
+            raise ValueError("main 已更新或版本被占用，暂停升版")
+        git("add", "--", *SOURCES)
+        files = set(git("diff", "--cached", "--name-only").splitlines())
+        if not files or files - set(SOURCES) or source_digest() != state["source"]:
+            raise ValueError("提交范围或源码内容已变化，暂停升版")
+        git("commit", "-m", message, "--only", "--", *SOURCES)
+        head = git("rev-parse", "HEAD")
+    if (git("log", "-1", "--format=%s") != message or git("rev-parse", "HEAD^") != base
+            or set(git("diff", "--name-only", base, head).splitlines()) - set(SOURCES)
+            or git("status", "--porcelain", "--", *SOURCES)):
+        raise ValueError("当前提交与本轮源码不一致，暂停推送")
+    state.update(commit=head, url=f"https://github.com/{repo}/tree/{tag}")
+    save(work, state, "待同步")
+    if refs.get(main) == base and ref not in refs:
+        git("push", "--atomic", "--no-follow-tags", "origin", f"{head}:{main}", f"{head}:{ref}")
+        refs = remote_refs()
+    if refs.get(main) != head or refs.get(ref) != head:
+        raise ValueError("远端主分支和版本标签尚未同时确认，禁止覆盖，保留本轮待同步")
+    if not git("tag", "--list", tag):
+        git("tag", "--no-sign", tag, head)
+    save(work, state, "已同步")
+
+
+def finish(root, ident):
+    style, _, name = ident.partition("/")
+    work, note, review = paths(root, style, name)
+    state = json.loads((work / "状态.json").read_text(encoding="utf-8"))
+    if (state["id"], state["style"], state["note"], state["review"]) != (ident, style, str(note), str(review)):
+        raise ValueError("本轮记录和输出路径不一致")
+    if state["status"] in {"已同步", "已归档，Skill 无变更"}:
+        print(state["status"], state.get("url", ""), note)
+        return
+    if state["source"] != source_digest():
+        raise ValueError("本轮开始后 Skill 有改动，请用最新源码新开一轮")
+    source = work / "待交付"
+    digest = fingerprint(source)
+    if state.get("fingerprint", digest) != digest:
+        raise ValueError("本轮九件套已改变，请另存新版")
+    if "fingerprint" not in state:
+        if note.exists() or review.exists():
+            raise ValueError("归档位置被占用，请另开一轮")
+        state["fingerprint"] = digest
+        save(work, state, "已校验")
+    if not note.exists():
+        note.parent.mkdir(parents=True, exist_ok=True)
+        publish(source, note.parent, name, exact=True)
+    if fingerprint(note) != digest:
+        raise ValueError("归档指纹有差异，保留现有文件")
+    if not review.exists():
+        if evaluate.prepare(note, review, style):
+            raise ValueError("评估预检失败")
+    record = (review / "review.md").read_text(encoding="utf-8-sig")
+    if f"九件套指纹　`{digest}`" not in record or not (review / "preview.html").is_file():
+        raise ValueError("评估记录不完整或指纹不匹配")
+    save(work, state, "已归档，待同步")
+    print("成品", note, "\n评估", review)
+    release(work, state)
+    print(state["status"], state.get("url", ""))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("root")
+    sub.add_parser("status")
+    new = sub.add_parser("start")
+    new.add_argument("--style", required=True)
+    new.add_argument("--topic", required=True)
+    new.add_argument("--date", help="YYYYMMDD")
+    sub.add_parser("finish").add_argument("id")
+    args = parser.parse_args()
+    root = destination()
+    if args.action == "root":
+        print(root)
+    elif args.action == "start":
+        day = datetime.strptime(args.date, "%Y%m%d") if args.date else datetime.now(timezone(timedelta(hours=8)))
+        start(root, style_id(args.style), args.topic, day.strftime("%Y%m%d"))
+    elif args.action == "finish":
+        finish(root, args.id)
+    else:
+        print("桌面项目", root, "\n仓库", check_origin(), "\n分支", git("branch", "--show-current"),
+              "\n按本地标签推算下个版本", next_tag(git("tag", "--list").splitlines()),
+              "\n源码指纹", source_digest())
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+        sys.exit(f"本轮未完成，保留现有记录。{exc}")

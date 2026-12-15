@@ -1,20 +1,80 @@
-.frame{container-type:inline-size}.page{width:100%;aspect-ratio:3/4;position:relative;isolation:isolate;overflow:hidden;background:var(--paper);color:var(--ink)}
-.study{--paper:#eaf0ed;--ink:#102e43;--mark:#086581;--dark:#102e43;--light:#f3f6f1;--flare:#ffce52}
-.parent{--paper:#fbefd9;--ink:#412c23;--mark:#a04620;--dark:#503024;--light:#fff4df;--flare:#ffd19c}
-.news{--paper:#f4f1e8;--ink:#242723;--mark:#9b4029;--dark:#242723;--light:#fff8e8;--flare:#f2ad8a}
-.pic{position:absolute;margin:0;overflow:hidden}.pic img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--focus)}.pic.a{z-index:0}.pic:not(.a){z-index:2}
-.title,.copy,.brand,.ip{position:absolute;z-index:3}.title{margin:0;font-size:8.5cqw;line-height:1.02;letter-spacing:-.065em;font-weight:900}.title span,.title em{display:block;white-space:nowrap}.title em{color:var(--mark);font-style:normal}.parent .title{font-family:"Microsoft YaHei",sans-serif;line-height:1.07;letter-spacing:-.075em}.news .title{font-family:"SimSun","Songti SC",serif;letter-spacing:-.055em;line-height:1.08}.copy{font-size:3.35cqw;font-weight:500;line-height:1.62;margin:0;text-wrap:pretty}.brand{top:4.2%;left:6%;width:19%;height:4.7%;object-fit:contain;object-position:left center}.ip{width:11%;height:10%;object-fit:contain;filter:drop-shadow(0 .55cqw .6cqw #181e2555)}
-/* 封面把主动作留在下方，标题右侧只收一张交代现场的反打。 */
-.lead{background:var(--dark);color:var(--light)}.lead .a{inset:28% 0 0;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 84%,#0009)}.lead .a img{object-position:var(--focus)}.lead .b{right:5.8%;top:9%;width:28%;height:16.4%;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}.lead .title{top:12%;left:6%;font-size:9.6cqw}.lead .title em{color:var(--flare)}.lead .copy{bottom:4%;left:6%;width:73%;color:#fff;font-weight:650;text-shadow:0 1px 5px #000}.lead:after{content:"";z-index:1;position:absolute;inset:80% 0 0;background:linear-gradient(transparent,#081521e8)}.lead .ip{right:4%;bottom:4%}
-.parent .lead{background:var(--paper);color:var(--ink)}.parent .lead .title em{color:var(--mark)}.parent .lead .b{border-radius:55% 55% 0 0;clip-path:none}.parent .lead .a{mask-image:linear-gradient(transparent,#000 17%,#000 85%,#000a)}.news .lead .b{clip-path:none;filter:saturate(.65)}.news .lead .title{font-size:9cqw}
-/* 入场与收尾的宽景各自保留一条完整水平线。 */
-.arrival .a{inset:0 0 48%;mask-image:linear-gradient(#000 84%,transparent)}.arrival .title{top:53%;left:6%}.arrival .copy{top:72%;left:6%;width:45%}.arrival .b{left:56%;top:56%;width:38%;height:17.5%}.arrival .c{left:63%;top:76%;width:31%;height:15%}
-.parent .arrival .c{border-radius:0 0 8cqw 0}.news .arrival .a img,.closing .whole img{object-fit:contain}.news .arrival .a{mask-image:none;inset:3% 4% 50%}.news .arrival .a img{object-position:center}
-.atlas .title{left:6%;top:7%;font-size:8.7cqw}.atlas .a{left:38.2%;right:0;top:25%;height:44%}.atlas .copy{left:6%;width:27.5%;top:33%;font-size:3.25cqw}.atlas .b,.atlas .c,.atlas .d{height:17.5%;width:28%}.atlas .b{left:6%;top:73%}.atlas .c{left:37%;top:77%}.atlas .d{right:4%;top:72%}.atlas .a:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--paper),transparent 12%);pointer-events:none}.parent .atlas .a{border-radius:12cqw 0 0 0}.news .atlas .a:after{display:none}
-.action{background:var(--dark);color:var(--light)}.action .a{inset:0 0 39%;clip-path:polygon(0 0,100% 0,100% 84%,0 100%)}.action .title{left:6%;top:62%}.action .title em{color:var(--flare)}.action .copy{left:6%;top:80.5%;width:43%}.action .b{left:55%;top:60%;width:39%;height:17.5%}.action .c{left:65%;top:80.3%;width:29%;height:14%}.parent .action .a{clip-path:ellipse(112% 100% at 23% 0%)}.news .action .a{clip-path:polygon(0 0,100% 0,100% 95%,0 95%)}
-.portrait .a{left:0;top:23%;width:61.8%;height:55%}.portrait .b{left:66%;width:29%;top:34%;height:18.5%}.portrait .c{left:70%;width:26%;top:56.5%;height:16.5%}.portrait .title{left:6%;top:5.5%;font-size:8.25cqw}.portrait .copy{top:82%;left:7%;width:78%}.parent .portrait .a{border-radius:0 8cqw 0 0}.study .portrait .a{clip-path:polygon(0 0,100% 0,100% 90%,88% 100%,0 100%)}
-.closing .a{inset:4% 4% 48%}.closing .whole img{object-position:center}.closing .title{left:7%;top:55%;font-size:8.2cqw}.closing .copy{left:7%;top:77%;width:47%}.closing .b{right:6%;top:71%;width:32%;height:18.5%}.parent .closing .a{inset:0 0 47%;mask-image:linear-gradient(#000 82%,transparent)}.parent .closing .b{border-radius:50% 50% 0 0}.news .closing .title{font-size:8.5cqw}.news .closing .b{filter:saturate(.78)}
-/* 封面引言留在色纸上，桌边的小车和接触动作保留原片明度。 */
-.lead .title{top:10.5%}.lead .copy{left:6%;top:27.6%;bottom:auto;width:85%;font-weight:550;color:inherit;text-shadow:none;font-size:3.15cqw}.lead .a{inset:32.5% 0 0;mask-image:linear-gradient(transparent,#000 13%,#000)}.lead:after{display:none}.parent .lead .a{mask-image:linear-gradient(transparent,#000 14%,#000)}.lead .ip{bottom:2.5%}.news .title{-webkit-text-stroke:.065cqw currentColor}
-.pic:has(figcaption){display:flex;flex-direction:column}.pic:has(figcaption) img{flex:1;height:0;min-height:0}
-.pic figcaption{position:relative;z-index:1;margin:0;padding:.75cqw 1.2cqw;background:#102e43;color:#fff;font-size:2.6cqw;font-weight:650;line-height:1.25}
+/* 仅供本地试排。所有系列共用中性线框，图位可用各元素的 box 覆盖。 */
+.frame { container-type: inline-size }
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: white;
+  color: #222;
+}
+.pic, .title, .copy, .brand, .ip { position: absolute; margin: 0 }
+.pic { overflow: hidden; outline: 1px solid #aaa; outline-offset: -1px }
+.pic:not(.a) { z-index: 1 }
+.pic img { width: 100%; height: 100%; display: block; object-fit: cover }
+.pic:has(figcaption) { display: flex; flex-direction: column }
+.pic:has(figcaption) img { flex: 1; min-height: 0 }
+.pic figcaption { padding: .75cqw 1cqw; background: white; font-size: 2.6cqw; line-height: 1.25 }
+.title, .copy, .brand, .ip { z-index: 2 }
+.title { font-size: 7.2cqw; line-height: 1.12; font-weight: 700 }
+.title span, .title em { display: block; white-space: nowrap; font-style: normal }
+.copy { font-size: 3.35cqw; line-height: 1.35 }
+.brand, .ip { object-fit: contain }
+.brand { top: 4%; left: 6%; width: 19%; height: 5%; object-position: left center }
+.ip { width: 16%; height: 15%; right: 5%; bottom: 4% }
+
+/* 封面两种阅读顺序 */
+.lead .title { top: 11%; left: 6% }
+.lead .copy { top: 25%; left: 6%; width: 57% }
+.lead .a { inset: 34% 0 0 }
+.lead .b { top: 11%; right: 5%; width: 28%; height: 19% }
+.opening .a { inset: 11% 0 28% }
+.opening .b { top: 51%; right: 4%; width: 27%; height: 19% }
+.opening .title { top: 74%; left: 6% }
+.opening .copy { top: 88%; left: 6%; width: 70% }
+
+/* 单图、并列和横向主图 */
+.feature .a { inset: 4% 4% 29% }
+.feature .title { left: 6%; top: 73% }
+.feature .copy { left: 6%; top: 88%; width: 88% }
+.pair .title, .spread .title { left: 6%; top: 5% }
+.pair .copy, .spread .copy { top: 85%; left: 6%; width: 88% }
+.pair .a, .pair .b { top: 23%; width: 44%; height: 58% }
+.pair .a { left: 5% }
+.pair .b { right: 5% }
+.closing .a { inset: 4% 4% 48% }
+.closing .title { left: 7%; top: 55% }
+.closing .copy { left: 7%; top: 74%; width: 47% }
+.closing .b { right: 6%; top: 72%; width: 32%; height: 23% }
+
+/* 场景、动作和纵向主图 */
+.arrival .a { inset: 0 0 48% }
+.arrival .title { top: 54%; left: 6% }
+.arrival .copy { top: 72%; left: 6%; width: 45% }
+.arrival .b { left: 56%; top: 56%; width: 38%; height: 17.5% }
+.arrival .c { left: 63%; top: 76%; width: 31%; height: 15% }
+.action .a { inset: 0 0 40% }
+.action .title { left: 6%; top: 62% }
+.action .copy { left: 6%; top: 80%; width: 43% }
+.action .b { left: 55%; top: 62%; width: 39%; height: 16% }
+.action .c { left: 65%; top: 80%; width: 29%; height: 14% }
+.portrait .a { left: 0; top: 23%; width: 61.8%; height: 55% }
+.portrait .b { left: 66%; top: 34%; width: 29%; height: 18.5% }
+.portrait .c { left: 70%; top: 56.5%; width: 26%; height: 16.5% }
+.portrait .title { left: 6%; top: 5.5% }
+.portrait .copy { top: 82%; left: 7%; width: 78% }
+
+/* 四图的两种主辅关系 */
+.atlas .title { left: 6%; top: 4% }
+.atlas .a { left: 38.2%; top: 25%; width: 57%; height: 44% }
+.atlas .copy { left: 6%; top: 33%; width: 27% }
+.atlas .b, .atlas .c, .atlas .d { height: 17.5%; width: 28% }
+.atlas .b { left: 6%; top: 73% }
+.atlas .c { left: 37%; top: 77% }
+.atlas .d { right: 4%; top: 72% }
+.spread .a { inset: 23% 5% 38% }
+.spread .b, .spread .c, .spread .d { top: 64%; height: 18%; width: 29% }
+.spread .b { left: 5% }
+.spread .c { left: 35.5% }
+.spread .d { right: 5% }

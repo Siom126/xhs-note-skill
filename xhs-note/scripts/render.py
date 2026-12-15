@@ -350,6 +350,8 @@ def render_job(args):
         staged.mkdir()
         selected = pages[:1] if args.cover_only else pages
         if any("photos" in page for page in selected):
+            if not all("photos" in page for page in selected):
+                raise ValueError("同次试排请统一使用 photos 数组，单图也放入数组")
             from composition import export_pages
             export_pages(selected, photo_dir, style, logo, ip, staged)
         else:

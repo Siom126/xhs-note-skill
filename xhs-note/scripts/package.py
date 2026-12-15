@@ -120,7 +120,7 @@ def require_valid(root):
         raise ValueError("成品检查失败\n- " + "\n- ".join(errors))
 
 
-def publish(source, archive, name):
+def publish(source, archive, name, *, exact=False):
     require_valid(source)
     with TemporaryDirectory(prefix=".xhs-note-staged-", dir=archive) as temporary:
         staged = Path(temporary) / "note"
@@ -138,6 +138,8 @@ def publish(source, archive, name):
             try:
                 reservation.touch(exist_ok=False)
             except FileExistsError:
+                if exact:
+                    raise ValueError("本轮已有归档任务，请检查后重试") from None
                 version += 1
                 continue
             try:
@@ -150,6 +152,8 @@ def publish(source, archive, name):
                             raise
             finally:
                 reservation.unlink(missing_ok=True)
+            if exact:
+                raise ValueError(f"归档位置已存在，请核对本轮版本：{target}")
             version += 1
 
 

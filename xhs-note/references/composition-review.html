@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小红书六页构图参考</title>
+<title>小红书六页构图线框</title>
 <link rel="stylesheet" href="composition.css">
-<link rel="stylesheet" href="parent-felt.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eeede7;color:#292d2a;font:15px/1.55 "Microsoft YaHei",sans-serif}
@@ -21,12 +20,9 @@ nav button[aria-pressed=true]{background:#292d2a;color:white}
 .zoom{border:0;background:transparent;text-decoration:underline;padding:0;white-space:nowrap}
 summary{margin-top:6px;cursor:pointer}
 details p{margin:.35em 0;color:#424640}
-.frame .placeholder{display:grid;place-items:center;padding:1.5cqw;background:#d6dfd9;color:#1f302b;text-align:center;font-size:3.2cqw;line-height:1.25;font-weight:700}
-.frame .placeholder.a{background:#b7cdc3;font-size:4.3cqw}
-.page .brand,.page .ip{display:grid;place-items:center;border:1px dashed currentColor;font-size:2.7cqw;line-height:1;text-align:center}
-.page .ip{width:13%;background:var(--paper);color:var(--ink);filter:none}
-.page .title{font-size:7.2cqw}
-.page.lead .title{font-size:8.15cqw}
+.frame .placeholder{display:grid;place-items:center;padding:1.5cqw;background:#ededed;text-align:center;font-size:3.2cqw;line-height:1.25}
+.frame .placeholder.a{background:#d6d6d6;font-size:4.3cqw}
+.page .brand,.page .ip{display:grid;place-items:center;border:1px dashed currentColor;background:white;font-size:2.7cqw;line-height:1;text-align:center}
 dialog{border:0;padding:10px;background:#eeede7;width:min(94vw,66vh,640px)}
 dialog::backdrop{background:#172023b8}
 dialog button{display:block;margin:0 0 8px auto}
@@ -36,9 +32,10 @@ dialog button{display:block;margin:0 0 8px auto}
 </head>
 <body>
 <main>
-<h1>三风格六页构图参考</h1>
-<p class="intro">色块表示图位。切换风格查看每页主图、辅图与文字的关系，制作时换成本次活动素材。</p>
-<nav aria-label="选择风格"></nav>
+<h1>六页构图线框</h1>
+<p class="intro">切换 A、B 两案，比较先看哪里、主图说明什么、文字有没有挡住动作。深灰代表主图，浅灰代表辅图。请按本次照片重新安排图文，线框仅供检查构图，禁止作为生图参考。</p>
+<nav aria-label="选择内容系列"></nav>
+<p><button type="button" id="variant">换一组构图</button>　<span id="mode" aria-live="polite"></span></p>
 <section class="grid" aria-label="六页构图"></section>
 </main>
 <dialog aria-label="单页构图"><button type="button">关闭</button><div class="large"></div></dialog>
@@ -72,20 +69,26 @@ const styles = {
 const nav = document.querySelector("nav");
 const grid = document.querySelector(".grid");
 const dialog = document.querySelector("dialog");
-function poster(key, [role, layout, line1, line2, copy, slots]) {
+let alternate = false;
+let current;
+const variants = {lead:"opening",arrival:"action",action:"portrait",portrait:"arrival",atlas:"spread",closing:"pair"};
+function poster([role, layout, line1, line2, copy, slots]) {
+  if (alternate) layout = variants[layout];
   const pictures = slots.map((slot, i) => '<figure class="pic placeholder ' + 'abcd'[i] + '">' + slot + '</figure>').join("");
-  const brand = layout === "lead" ? '<span class="brand">Logo 图位</span><span class="ip">IP 图位</span>' : "";
-  return '<div class="frame ' + key + '"><article class="page ' + layout + '" aria-label="' + role + '">' + pictures + brand +
+  const brand = ["lead","opening"].includes(layout) ? '<span class="brand">Logo 图位</span><span class="ip">IP 图位</span>' : "";
+  return '<div class="frame"><article class="page ' + layout + '" aria-label="' + role + '">' + pictures + brand +
     '<h2 class="title"><span>' + line1 + '</span><em>' + line2 + '</em></h2><p class="copy">' + copy + '</p></article></div>';
 }
 function render(key) {
+  current = key;
+  document.querySelector("#mode").textContent = alternate ? "示意 B" : "示意 A";
   const {pages} = styles[key];
   for (const button of nav.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.key === key));
   grid.innerHTML = pages.map((page, i) => '<section><div class="review"><strong>P' + (i + 1) + '　' + page[0] +
-    '</strong><button class="zoom" type="button" data-index="' + i + '">放大本页</button></div>' + poster(key, page) +
+    '</strong><button class="zoom" type="button" data-index="' + i + '">放大本页</button></div>' + poster(page) +
     '<details><summary>选图与图文要点</summary><p>' + page[6] + '</p></details></section>').join("");
   for (const button of grid.querySelectorAll(".zoom")) button.onclick = () => {
-    dialog.querySelector(".large").innerHTML = poster(key, pages[Number(button.dataset.index)]);
+    dialog.querySelector(".large").innerHTML = poster(pages[Number(button.dataset.index)]);
     dialog.showModal();
   };
 }
@@ -93,10 +96,11 @@ for (const [key, {name}] of Object.entries(styles)) {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.key = key;
-  button.textContent = name + "风";
+  button.textContent = name;
   button.onclick = () => render(key);
   nav.append(button);
 }
+document.querySelector("#variant").onclick = () => { alternate = !alternate; render(current); };
 dialog.querySelector("button").onclick = () => dialog.close();
 dialog.onclose = () => dialog.querySelector(".large").replaceChildren();
 const selected = location.hash.slice(1);

@@ -15,4 +15,14 @@
 
 在 `prompts/zh.md` 和 `prompts/en.md` 分别用 `## 01 · 页名` 至 `## 06 · 页名`。每条独立写明原片来源或相对文件名、主体与动作、取景与裁切、光线、色调、留白和文字位置。底图按 3:4 构图，成品写明 1080×1440。中英文对应同一素材、事实与页任务。
 
-P1 补充 IP 三视图参考、表情、朝向、视线、姿势、接触点与光向。向生成工具提交时仅传本次生成图层需要的参考和文字段落。实拍用于本地排版。
+P1 补充 IP 三视图参考、表情、朝向、视线、姿势、接触点与光向。将本地合成说明与实际生图指令分开。原片名、现场对象、文字和品牌位置供本地合成使用。生成底图和装饰只提交当页的文字描述，生成封面 IP 时才另附已确认的角色三视图。
+
+### 亲子风的逐页材质描述
+
+六页的中英文提示词各自写清底色、毛毡细纤维的可见范围、软边与投影、根据原片光向和主体位置预留的空间。按本页内容决定是否加装饰。禁止附静态纹理图、旧稿、CSS 或试排图，也不要写“沿用示例样式”或把示意图的尺寸和位置照录成指令。
+
+以下是一页底图的双语写法示例。只有当实拍动作在右侧、光从左上方来时才适用，其他页面按现场重写。
+
+> 生成 3:4 竖幅空白手账底纸。奶油暖白的羊毛毡在左缘露出细短纤维，左上方的柔光让叠边向右下投出浅影。右侧留出一整片平静的区域，便于后期放入孩子伸手操作的照片。左下角用一小段暖橙色线迹引向动作，画面不含人物、文字、标志或相框。
+
+> Create a blank vertical 3:4 journal background. Show fine, short wool fibers along the left edge of warm ivory felt. Soft light from the upper left casts a faint shadow below and to the right of the layered edge. Keep the right side clear for a photo of a child reaching toward an activity, to be added later. A short line of warm orange stitching at the lower left leads the eye toward the action. Leave out people, text, logos and photo frames.
