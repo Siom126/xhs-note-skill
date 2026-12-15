@@ -148,9 +148,19 @@ def release(work, state):
     refs = remote_refs()
     main = "refs/heads/main"
     if "tag" not in state:
-        if head != base or refs.get(main) != base:
-            raise ValueError("本轮开始后 main 变化，保留本地成果，请先核对远端")
-        state["tag"] = next_tag(key.split("/")[-1] for key in refs if key.startswith("refs/tags/"))
+        if head == base and refs.get(main) == base:
+            state["tag"] = next_tag(key.split("/")[-1] for key in refs if key.startswith("refs/tags/"))
+        else:
+            # Sibling notes started at the same base can share the first verified release.
+            # The parent, exact commit message, allowed paths and clean source are checked below.
+            tags = [ref.removeprefix("refs/tags/") for ref, sha in refs.items()
+                    if sha == head and re.fullmatch(r"refs/tags/v\d+\.\d+\.\d+", ref)]
+            if (head == base or refs.get(main) != head or len(tags) != 1 or
+                    source_digest() != state["source"] or
+                    git("log", "-1", "--format=%s") != f"chore(xhs-note): {tags[0]} [{state['source'][:12]}]" or
+                    git("rev-parse", "HEAD^") != base):
+                raise ValueError("本轮开始后 main 变化，保留本地成果，请先核对远端")
+            state["tag"] = tags[0]
         save(work, state, "待提交")
     tag = state["tag"]
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
