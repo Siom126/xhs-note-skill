@@ -12,11 +12,15 @@
 python <skill>/scripts/profile.py scan <固定素材根目录>
 python <skill>/scripts/profile.py init --assets <固定素材根目录> --archive <存档目录> --account <一句话定位>
 python <skill>/scripts/profile.py inspect <本次照片目录>
+python <skill>/scripts/profile.py --workspace <账号根目录> venue
+python <skill>/scripts/profile.py --workspace <账号根目录> venue <编号>
 ```
 
 `scan` 返回可解码的 Logo、三视图合图和成组正侧背视图。用户给出明确路径时，在 `init` 中传 `--logo <路径>` 和 `--ip <路径>`，即使素材位于单独的目录也可登记。分开三张时按正、侧、背各传一次 `--ip`。用户只给固定根目录时从中查找候选。同等候选只确认有歧义的路径。只有用户要求更新已有配置时加 `--replace`。已存在配置如路径失效，可用仍有效的值重建，只向用户补齐缺项。测试可在命令前加 `--workspace <测试根目录>`，与日常配置隔离。
 
 `inspect` 列出目录内可用实拍、尺寸和打不开的文件。先选当页主图，再逐图登记「原片名 → 裁切后能指认的对象或动作 → 对应文字」。涉及展项名称或通用科普时，按[展项核验与科普补充](exhibit-research.md)登记场馆证据或公开出处。有三件展品就让文字顺序对应图的阅读顺序，使用已核实的对象名或可见部件区分。合成后从图回查现场陈述和科普的观察入口，确认每张辅图都提供当页的一条新信息。既有校徽、展区标识或横幅可以保留。后期新增官方 Logo 和 IP 仅用于 P1。
+
+可选的 `venue` 按[展厅与项目格式](exhibit-research.md#可选的本地展厅资料)列出编号或校验并显示单份资料。缺省时不依赖展厅文件。先与原片核对，按[叙事流程](cycle.md#先排故事再写图上的字)定六页衔接并连读图上文字，之后再定稿合成。
 
 ## 封面与成图
 

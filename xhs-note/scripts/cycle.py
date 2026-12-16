@@ -14,7 +14,7 @@ from tempfile import NamedTemporaryFile
 
 import evaluate
 from package import publish, topic_slug
-from profile import load_profile, style_id
+from profile import load_profile, style_id, venue_profile
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -136,7 +136,44 @@ def check_shots(path):
     return summary
 
 
-def start(root, style, topic, day):
+def story_template():
+    pages = [{"页码": f"{n:02}", "画面与进展": "",
+              "转入下页" if n < 6 else "回扣开篇": "", "图上文字": ""} for n in range(1, 7)]
+    return {"整场叙事": "", "六页": pages}
+
+
+def check_story(path, outline_only=False):
+    """Check structure only. Review the actual turns and tone on exported images."""
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+
+    def filled(value):
+        return isinstance(value, str) and value.strip() not in {"", "-", "待填", "待定", "…"}
+
+    if not isinstance(data, dict) or not filled(data.get("整场叙事")):
+        raise ValueError("请先写整场叙事，交代从哪里开始、经历什么变化、落在哪里")
+    pages = data.get("六页")
+    if not isinstance(pages, list) or len(pages) != 6:
+        raise ValueError("叙事表需要按顺序写满六页")
+    lines = [data["整场叙事"]]
+    for page, sample in zip(pages, story_template()["六页"]):
+        n = sample["页码"]
+        if not isinstance(page, dict) or page.get("页码") != n:
+            raise ValueError(f"叙事表第 {n} 页缺失或顺序有误")
+        for key in sample:
+            if key == "图上文字" and outline_only:
+                continue
+            if not filled(page.get(key)):
+                raise ValueError(f"叙事表第 {n} 页请填写{key}")
+        if outline_only:
+            turn = "回扣开篇" if n == "06" else "转入下页"
+            lines.append(f'{n} {page["画面与进展"]}  →  {page[turn]}')
+        else:
+            lines.append(f'{n} {page["图上文字"]}')
+    return "\n".join(lines)
+
+
+def start(root, style, topic, day, venue=None):
+    context = venue_profile(root, venue) if venue is not None else None
     base = git("rev-parse", "HEAD")
     state = {"style": style, "base": base, "source": source_digest()}
     prefix = f"{day}_{topic_slug(topic)}"
@@ -153,7 +190,11 @@ def start(root, style, topic, day):
         n += 1
     (work / "待交付").mkdir()
     (work / "选片表.tsv").write_text("\t".join(SHOT_FIELDS) + "\n", encoding="utf-8-sig")
-    state.update(id=f"{style}/{name}", note=str(note), review=str(review), shot_log=True)
+    (work / "叙事.json").write_text(json.dumps(story_template(), ensure_ascii=False, indent=2), encoding="utf-8")
+    if context is not None:
+        (work / "展厅与项目.json").write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
+        state["venue"] = venue
+    state.update(id=f"{style}/{name}", note=str(note), review=str(review), shot_log=True, story_log=True)
     save(work, state, "制作中")
     print("轮次", state["id"], "\n工作目录", work, "\n逐页选片", work / "选片表.tsv", "\n交付输入", work / "待交付")
     return state["id"]
@@ -250,6 +291,8 @@ def finish(root, ident):
     if state.get("shot_log"):
         state["coverage"] = check_shots(work / "选片表.tsv")
         print("按选片记录核对", state["coverage"])
+    if state.get("story_log"):
+        print("六页文案连读", check_story(work / "叙事.json"), sep="\n")
     source = work / "待交付"
     digest = fingerprint(source)
     if state.get("fingerprint", digest) != digest:
@@ -285,9 +328,16 @@ def main():
     new.add_argument("--style", required=True)
     new.add_argument("--topic", required=True)
     new.add_argument("--date", help="YYYYMMDD")
+    new.add_argument("--venue", help="已与本场实拍核对的展厅资料编号，可省略")
+    story = sub.add_parser("story", help="检查六页叙事或连读图上文字，不归档或升版")
+    story.add_argument("table", type=Path)
+    story.add_argument("--outline-only", action="store_true", help="只读故事与转场，可暂留空图上文字")
     sub.add_parser("finish").add_argument("id")
     sub.add_parser("coverage", help="只检查选片表，不归档或升版").add_argument("table", type=Path)
     args = parser.parse_args()
+    if args.action == "story":
+        print(check_story(args.table, args.outline_only))
+        return
     if args.action == "coverage":
         print(check_shots(args.table))
         return
@@ -296,7 +346,7 @@ def main():
         print(root)
     elif args.action == "start":
         day = datetime.strptime(args.date, "%Y%m%d") if args.date else datetime.now(timezone(timedelta(hours=8)))
-        start(root, style_id(args.style), args.topic, day.strftime("%Y%m%d"))
+        start(root, style_id(args.style), args.topic, day.strftime("%Y%m%d"), args.venue)
     elif args.action == "finish":
         finish(root, args.id)
     else:

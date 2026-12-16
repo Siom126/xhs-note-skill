@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -115,6 +116,39 @@ def config_path(workspace):
     return Path(workspace).expanduser().resolve() / ".xhs-note" / "config.json"
 
 
+def venue_profile(workspace, name=None):
+    """Look up one local venue by ID. Never merge inventories across sites."""
+    folder = config_path(workspace).parent / "venues"
+    if folder.resolve() != folder:
+        raise ValueError("展厅资料目录存在重定向")
+    if name is None:
+        return sorted(p.stem for p in folder.glob("*.json") if p.is_file() and p.resolve() == p)
+    if not re.fullmatch(r"[\w-]+", name):
+        raise ValueError("展厅编号只使用文字、数字、下划线和短横线")
+    path = folder / f"{name}.json"
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"找不到本地展厅资料 {name}，用 venue 查看可用编号")
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+
+    def require(record, keys, label):
+        for key in keys:
+            if not isinstance(record, dict) or not isinstance(record.get(key), str) or not record[key].strip():
+                raise ValueError(f"{label} 缺少 {key}")
+
+    require(data, ("展厅", "介绍", "来源", "核对日期"), name)
+    date.fromisoformat(data["核对日期"])
+    if not isinstance(data.get("项目"), list):
+        raise ValueError(f"{name} 的项目应为列表，只有展厅资料时填空列表")
+    seen = set()
+    for i, item in enumerate(data["项目"], 1):
+        require(item, ("名称", "识别线索", "原理", "AI教育意义", "来源", "适用边界"), f"项目 {i}")
+        key = item["名称"].strip().casefold()
+        if key in seen:
+            raise ValueError(f"项目名称重复 {key}")
+        seen.add(key)
+    return data
+
+
 def load_profile(workspace):
     path = config_path(workspace)
     if not path.is_file():
@@ -222,6 +256,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("scan").add_argument("assets")
     sub.add_parser("inspect").add_argument("photos")
+    sub.add_parser("venue", help="列出本地展厅编号，或读取指定资料").add_argument("name", nargs="?")
     init = sub.add_parser("init")
     init.add_argument("--assets", required=True)
     init.add_argument("--archive", required=True)
@@ -235,6 +270,8 @@ def main():
             result = init_profile(args)
         elif args.command == "inspect":
             result = inspect_photos(args.photos)
+        elif args.command == "venue":
+            result = venue_profile(args.workspace, args.name)
         else:
             root = directory(args.assets, "固定素材根目录")
             logos, sheets = scan_brand(root)

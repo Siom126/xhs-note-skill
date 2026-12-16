@@ -1,4 +1,4 @@
 interface:
   display_name: "小红书六图笔记"
-  short_description: "从同场多个体验项目选片，制作或评估小红书六图笔记、文案及双语提示词"
-  default_prompt: "用 $xhs-note 盘点本场活动的不同体验项目，选取多组实拍，做一套研学活动六图笔记。"
+  short_description: "从实拍核实展项，先梳理整场故事，再写六页连贯图文并评估小红书笔记"
+  default_prompt: "用 $xhs-note 从同场多个项目梳理故事和五次翻页，再写六图文案，保留每项原理和孩子的 AI 判断。"
