@@ -14,7 +14,7 @@ from tempfile import NamedTemporaryFile
 
 import evaluate
 from package import publish, topic_slug
-from profile import load_profile, style_id, venue_profile
+from profile import load_profile, load_voice, style_id, venue_profile
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -155,25 +155,36 @@ def check_story(path, outline_only=False):
     if not isinstance(pages, list) or len(pages) != 6:
         raise ValueError("叙事表需要按顺序写满六页")
     lines = [data["整场叙事"]]
+    if data.get("账号口吻"):
+        lines.insert(0, json.dumps(data["账号口吻"], ensure_ascii=False))
     for page, sample in zip(pages, story_template()["六页"]):
         n = sample["页码"]
         if not isinstance(page, dict) or page.get("页码") != n:
             raise ValueError(f"叙事表第 {n} 页缺失或顺序有误")
         for key in sample:
-            if key == "图上文字" and outline_only:
-                continue
-            if not filled(page.get(key)):
+            if key != "图上文字" and not filled(page.get(key)):
                 raise ValueError(f"叙事表第 {n} 页请填写{key}")
         if outline_only:
             turn = "回扣开篇" if n == "06" else "转入下页"
             lines.append(f'{n} {page["画面与进展"]}  →  {page[turn]}')
-        else:
-            lines.append(f'{n} {page["图上文字"]}')
+            continue
+        caption = page.get("图上文字", "")
+        if n != "01" and caption is None:
+            if not filled(page.get("留白理由")):
+                raise ValueError(f"第 {n} 页无新增文字，请填写留白理由")
+            caption = "〔无新增文字〕" + page["留白理由"]
+        if not filled(caption):
+            raise ValueError(f"叙事表第 {n} 页请填写图上文字")
+        lines.append(f"{n} {caption}")
     return "\n".join(lines)
 
 
 def start(root, style, topic, day, venue=None):
     context = venue_profile(root, venue) if venue is not None else None
+    story = story_template()
+    voice = load_voice(root)
+    if voice:
+        story["账号口吻"] = voice
     base = git("rev-parse", "HEAD")
     state = {"style": style, "base": base, "source": source_digest()}
     prefix = f"{day}_{topic_slug(topic)}"
@@ -190,7 +201,7 @@ def start(root, style, topic, day, venue=None):
         n += 1
     (work / "待交付").mkdir()
     (work / "选片表.tsv").write_text("\t".join(SHOT_FIELDS) + "\n", encoding="utf-8-sig")
-    (work / "叙事.json").write_text(json.dumps(story_template(), ensure_ascii=False, indent=2), encoding="utf-8")
+    (work / "叙事.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     if context is not None:
         (work / "展厅与项目.json").write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
         state["venue"] = venue

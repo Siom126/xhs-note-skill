@@ -149,6 +149,23 @@ def venue_profile(workspace, name=None):
     return data
 
 
+def load_voice(workspace):
+    """Optional editorial preferences, kept outside account credentials and Git."""
+    path = config_path(workspace).with_name("voice.json")
+    if path.resolve() != path:
+        raise ValueError("账号口吻文件存在重定向")
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    keys = {"账号类型", "叙述身份", "表达偏好", "避免", "样本说明"}
+    if not isinstance(data, dict) or data.keys() - keys:
+        raise ValueError("口吻配置应为对象，可填 " + "、".join(sorted(keys)))
+    for field, value in data.items():
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"口吻配置中的{field}须为非空文字")
+    return data
+
+
 def load_profile(workspace):
     path = config_path(workspace)
     if not path.is_file():
@@ -256,6 +273,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("scan").add_argument("assets")
     sub.add_parser("inspect").add_argument("photos")
+    sub.add_parser("voice", help="核对本地口吻配置，无配置时返回空对象")
     sub.add_parser("venue", help="列出本地展厅编号，或读取指定资料").add_argument("name", nargs="?")
     init = sub.add_parser("init")
     init.add_argument("--assets", required=True)
@@ -268,6 +286,8 @@ def main():
     try:
         if args.command == "init":
             result = init_profile(args)
+        elif args.command == "voice":
+            result = load_voice(args.workspace)
         elif args.command == "inspect":
             result = inspect_photos(args.photos)
         elif args.command == "venue":
