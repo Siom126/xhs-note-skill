@@ -1,6 +1,7 @@
 """Store account configuration and inspect local photo inputs."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -112,8 +113,17 @@ def unique_candidate(candidates, rank, label, flag):
     return best[0]
 
 
-def config_path(workspace):
-    return Path(workspace).expanduser().resolve() / ".xhs-note" / "config.json"
+def config_path(workspace=None):
+    root = Path(workspace or Path.home()).expanduser().resolve()
+    local = root / ".xhs-note" / "config.json"
+    if local.is_file() or not workspace:
+        return local
+    default = Path.home() / ".xhs-note" / "config.json"
+    if default.is_file():
+        account = json.loads(default.read_text(encoding="utf-8-sig"))
+        if isinstance(account, dict) and account.get("output_root") == str(root):
+            return default
+    return local
 
 
 def venue_profile(workspace, name=None):
@@ -173,7 +183,11 @@ def load_profile(workspace):
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError(f"配置应为 JSON 对象：{path}")
-    for key in ("assets_root", "archive_dir", "account", "logo"):
+    if "output_root" in data:
+        if not isinstance(data["output_root"], str) or not data["output_root"].strip():
+            raise ValueError("输出根目录不能为空")
+        data["archive_dir"] = str(Path(data["output_root"]) / "02_试稿")
+    for key in ("archive_dir", "account", "logo"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             raise ValueError(f"配置缺少 {key}：{path}")
     views = data.get("ip_views")
@@ -181,7 +195,9 @@ def load_profile(workspace):
         isinstance(view, str) and view.strip() for view in views
     ):
         raise ValueError(f"配置缺少三视图合图或正、侧、背三张图：{path}")
-    return data
+    # Legacy mixed asset roots must never be used to locate activity photos.
+    return {key: data[key] for key in ("archive_dir", "account", "logo", "ip_views", "preferences", "output_root")
+            if key in data}
 
 
 def resolve_brand(workspace):
@@ -195,8 +211,13 @@ def init_profile(args):
     path = config_path(args.workspace)
     if path.exists() and not args.replace:
         raise ValueError(f"已有配置；保留原配置，明确更新时使用 --replace：{path}")
-    assets = directory(args.assets, "固定素材根目录")
-    archive = Path(args.archive).expanduser().resolve()
+    assets = directory(args.brand, "品牌目录") if args.brand else None
+    if not assets and not (args.logo and args.ip):
+        raise ValueError("请指定品牌目录 --brand 或同时提供 --logo 和 --ip")
+    output = Path(args.output).expanduser().resolve()
+    if output.is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError("输出目录必须在 Skill 目录之外")
+    archive = output / "02_试稿"
     account = args.account.strip()
     if not account:
         raise ValueError("账号一句话定位不能为空")
@@ -224,11 +245,13 @@ def init_profile(args):
     if logo in views:
         raise ValueError("Logo 和 IP 必须使用各自的素材文件")
 
+    from typography import ensure_fonts
+    ensure_fonts()
     archive.mkdir(parents=True, exist_ok=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = {
-        "assets_root": str(assets),
-        "archive_dir": str(archive),
+        "output_root": str(output),
+        "preferences": args.preferences.strip(),
         "account": account,
         "logo": str(logo),
         "ip_views": [str(view) for view in views],
@@ -251,33 +274,50 @@ def init_profile(args):
     return {"config": str(path), **data}
 
 
-def inspect_photos(value):
-    root = directory(value, "本次实拍目录")
-    good, failed = [], []
+def photo_index(root, failed=None):
+    """Only the current process can resolve these content IDs to local paths."""
+    index = {}
     for path in image_paths(root):
-        name = path.relative_to(root).as_posix()
         try:
             if not path.resolve(strict=True).is_relative_to(root):
                 raise ValueError("文件指向本次照片目录之外")
-            good.append({"file": name, **image_info(path)})
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            index.setdefault("img-" + digest.hexdigest()[:16], path)
         except (OSError, ValueError) as exc:
-            failed.append({"file": name, "reason": str(exc)})
+            if failed is not None:
+                failed.append(type(exc).__name__)
+    return index
+
+
+def inspect_photos(value):
+    root = directory(value, "本次实拍目录")
+    good, failed = [], []
+    for key, path in photo_index(root, failed).items():
+        try:
+            good.append({"id": key, **image_info(path)})
+        except (OSError, ValueError) as exc:
+            failed.append(type(exc).__name__)
     if not good:
         raise ValueError(f"本次实拍目录没有可读取的照片：{root}（无法读取 {len(failed)} 张）")
-    return {"photo_dir": str(root), "photos": good, "unreadable": failed}
+    return {"photos": good, "unreadable": failed}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", default=".", help="默认使用当前工作区")
+    parser.add_argument("--workspace", help="默认使用用户主目录")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("show", help="查看账号、品牌及输出设置")
     sub.add_parser("scan").add_argument("assets")
     sub.add_parser("inspect").add_argument("photos")
     sub.add_parser("voice", help="核对本地口吻配置，无配置时返回空对象")
     sub.add_parser("venue", help="列出本地展厅编号，或读取指定资料").add_argument("name", nargs="?")
     init = sub.add_parser("init")
-    init.add_argument("--assets", required=True)
-    init.add_argument("--archive", required=True)
+    init.add_argument("--brand", help="仅在本次查找品牌文件，不保存目录")
+    init.add_argument("--output", required=True)
+    init.add_argument("--preferences", default="")
     init.add_argument("--account", required=True)
     init.add_argument("--logo")
     init.add_argument("--ip", action="append")
@@ -286,6 +326,8 @@ def main():
     try:
         if args.command == "init":
             result = init_profile(args)
+        elif args.command == "show":
+            result = load_profile(args.workspace)
         elif args.command == "voice":
             result = load_voice(args.workspace)
         elif args.command == "inspect":
@@ -293,7 +335,7 @@ def main():
         elif args.command == "venue":
             result = venue_profile(args.workspace, args.name)
         else:
-            root = directory(args.assets, "固定素材根目录")
+            root = directory(args.assets, "品牌目录")
             logos, sheets = scan_brand(root)
             result = {"logo_candidates": logos, "ip_view_candidates": sheets}
         print(json.dumps(result, ensure_ascii=False, indent=2, default=str))

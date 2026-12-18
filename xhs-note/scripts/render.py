@@ -6,13 +6,13 @@ import math
 import os
 import re
 import sys
-from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from typography import face as typeface, check_text, roles, title_role
 
-from profile import directory, open_oriented, resolve_brand, style_id
+from profile import directory, open_oriented, photo_index, resolve_brand, style_id
 
 
 SIZE = (1080, 1440)
@@ -21,35 +21,10 @@ MARGIN = 64
 PRIMARY_SHARE = 0.618
 SECONDARY_SHARE = 1 - PRIMARY_SHARE
 PALETTES = {
-    "parent": ("#F7EDDC", "#36251C", "#A74214", 0.94),
+    "parent": ("#F7EDDC", "#402B1E", "#DC6B25", 0.94),
     "study": ("#101C2C", "#F4F7FA", "#FFD143", 0.86),
     "news": ("#191918", "#F6F1E6", "#FF784F", 0.72),
 }
-TITLE_SIZES = {"parent": (106, 88), "study": (114, 96), "news": (124, 106)}
-FONT_PAIRS = [
-    ("C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/msyhbd.ttc"),
-    (
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    ),
-    ("/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/PingFang.ttc"),
-]
-
-
-def font_paths(regular, bold):
-    installed = next(
-        (pair for pair in FONT_PAIRS if all(Path(path).is_file() for path in pair)), (None, None)
-    )
-    regular = regular or installed[0] or bold
-    bold = bold or installed[1] or regular
-    if not regular or not all(Path(path).is_file() for path in (regular, bold)):
-        raise ValueError("找不到中文字体；用 --font 和 --bold-font 指向现有字体文件")
-    return regular, bold
-
-
-@lru_cache(maxsize=80)
-def font(path, size):
-    return ImageFont.truetype(path, size)
 
 
 def numbers(value, count, label):
@@ -74,13 +49,10 @@ def layer_box(value, label):
     return x, y, w, h
 
 
-def photo_file(relative, photo_dir):
-    if not isinstance(relative, str) or not relative.strip() or Path(relative).is_absolute():
-        raise ValueError("photo 需要本次实拍目录内的相对文件名")
-    path = (photo_dir / relative).resolve(strict=True)
-    if not path.is_relative_to(photo_dir) or not path.is_file():
-        raise ValueError(f"photo 指向本次实拍目录之外或文件不存在：{relative}")
-    return path
+def photo_file(key, photos):
+    if not isinstance(key, str) or key not in photos:
+        raise ValueError("请用本次 inspect 返回的原片编号，禁止写入路径")
+    return photos[key]
 
 
 def scene_photo(path, page, saturation):
@@ -181,9 +153,11 @@ def wrap(text, face, width):
     return lines
 
 
-def fit_text(text, path, width, height, max_size, min_size, max_lines, label):
+def fit_text(text, spec, width, height, max_lines, label):
+    weight, min_size, max_size = spec
+    check_text(text, weight, label)
     for size in range(max_size, min_size - 1, -2):
-        face = font(path, size)
+        face = typeface(weight, size)
         lines = wrap(text, face, width)
         step = round(size * 1.22)
         if (
@@ -216,20 +190,20 @@ def text_placements(page, style, palette, fonts):
     width, height = x1 - x0, y1 - y0
     _, ink, accent, _ = palette
     title_lines, title_face, title_step = fit_text(
-        title, fonts[1], width, height - (110 if caption.strip() else 12),
-        TITLE_SIZES[style][0 if cover else 1], 48, 2, "图上标题",
+        title, fonts[title_role(page, style)], width, height - (110 if caption.strip() else 12),
+        2, "图上标题",
     )
     placements = [(line, title_face, accent if i == 1 else ink, title_step)
                   for i, line in enumerate(title_lines)]
     gap = 16 if caption.strip() else 0
     if gap:
         lines, face, step = fit_text(
-            caption, fonts[0], width, height - len(title_lines) * title_step - gap,
-            36, 26, 3, "图上副文",
+            caption, fonts["说明"], width, height - len(title_lines) * title_step - gap,
+            3, "图上副文",
         )
         placements.extend(
-            (line, face, accent if i == 0 and len(title_lines) == 1 else ink, step)
-            for i, line in enumerate(lines)
+            (line, face, "#70503A" if style == "parent" else ink, step)
+            for line in lines
         )
     actual_height = sum(placement[3] for placement in placements) + gap
     y = y0 + max(0, (height - actual_height) // 2)
@@ -285,7 +259,7 @@ def place_cover_brand(canvas, page, placements, logo, ip):
     canvas.alpha_composite(logo_image, logo_at)
 
 
-def render_page(page, photo_dir, style, fonts, logo, ip):
+def render_page(page, photo_map, style, fonts, logo, ip):
     layout = page.get("layout")
     mode = page.get("mode", "full")
     mask = page.get("mask", "soft")
@@ -299,7 +273,7 @@ def render_page(page, photo_dir, style, fonts, logo, ip):
         raise ValueError("内页不能配置新增 Logo 或 IP 图层")
     palette = PALETTES[style]
     focus = unit_points(page.get("focus", [0.5, 0.5]), 2, "focus")
-    photo = scene_photo(photo_file(page.get("photo"), photo_dir), page, palette[3])
+    photo = scene_photo(photo_file(page.get("photo"), photo_map), page, palette[3])
     canvas = canvas_for(photo, layout, mode, mask, focus, palette[0])
     placements = text_placements(page, style, palette, fonts)
     if page["n"] == 1:
@@ -315,9 +289,9 @@ def render_job(args):
     if not isinstance(job, dict):
         raise ValueError("job.json 须为对象")
     style = style_id(job.get("style"))
-    if not isinstance(job.get("photo_dir"), str) or not job["photo_dir"].strip():
-        raise ValueError("缺少本次实拍目录 photo_dir")
-    photo_dir = directory(job["photo_dir"], "本次实拍目录")
+    if "photo_dir" in job:
+        raise ValueError("请从 job 删除 photo_dir，只通过 --photos 临时传入")
+    photos = photo_index(directory(args.photos, "本次实拍目录"))
     pages = job.get("pages")
     if not isinstance(pages, list) or not all(isinstance(page, dict) for page in pages):
         raise ValueError("pages 须为页面列表")
@@ -353,12 +327,12 @@ def render_job(args):
             if not all("photos" in page for page in selected):
                 raise ValueError("同次试排请统一使用 photos 数组，单图也放入数组")
             from composition import export_pages
-            export_pages(selected, photo_dir, style, logo, ip, staged)
+            export_pages(selected, photos, style, logo, ip, staged)
         else:
-            fonts = font_paths(args.font, args.bold_font)
+            fonts = roles(style)
             for page in selected:
                 try:
-                    result = render_page(page, photo_dir, style, fonts, logo, ip)
+                    result = render_page(page, photos, style, fonts, logo, ip)
                     result.save(staged / f"{page['n']:02d}.png", compress_level=4)
                 except (OSError, ValueError) as exc:
                     raise ValueError(f"P{page['n']}：{exc}") from exc
@@ -368,11 +342,10 @@ def render_job(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", default=".")
+    parser.add_argument("--workspace")
+    parser.add_argument("--photos", required=True, help="仅在当次运行读取的实拍目录")
     parser.add_argument("job")
     parser.add_argument("output")
-    parser.add_argument("--font")
-    parser.add_argument("--bold-font")
     parser.add_argument("--cover-only", action="store_true")
     args = parser.parse_args()
     try:

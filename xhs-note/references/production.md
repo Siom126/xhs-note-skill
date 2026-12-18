@@ -1,26 +1,25 @@
 # 制作与本地工具
 
-在绑定了桌面项目的工作区，优先按[迭代工作流](cycle.md)开始新一轮和完成归档。以下命令说明各独立工具的用法，`--workspace` 指向桌面项目，所有草稿与试排放入当轮工作目录。
+工具要求 Python 3.9 以上和 Pillow。下文 `<skill>` 是本技能目录。所有草稿和试排放在用户确认的输出根目录内，和 Skill 分开。
 
 ## 账号与原片
 
-按账号使用当前工作区的 `.xhs-note/config.json`。其中 `logo` 记录官方 Logo 路径，`ip_views` 记录三视图合图路径，或按正、侧、背记录三个路径。配置只保存路径或可访问的附件引用，处理后的图层放在当次任务目录。
-
-可另存 `.xhs-note/voice.json`。按需填写「账号类型」「叙述身份」「表达偏好」「避免」「样本说明」，值均为非空文字。样本只归纳表达习惯和适用场景，不存逐页示例、个人经历和固定句库。用 `profile.py --workspace <账号根目录> voice` 查看。缺省时按本次指示与账号定位选择口吻。原有账号无需重新初始化。资料与本轮指示冲突时按本轮指示，资料不作为事实来源。
-
-下文 `<skill>` 是该技能的绝对目录。命令从工作区运行，使用 Python 3.9 或更高版本与 Pillow。含空格的路径作为独立参数传入。
+先运行 `profile.py show`。首次仅确认四项，账号名称、定位和受众合成一句话，品牌文件为官方 Logo 和 IP 三视图，输出根目录由用户指定，偏好可含颜色、口吻等并允许留空。确认后才初始化。首次配置不询问或登记任何活动目录。品牌文件留在原位，品牌库只管理品牌资料，不收集活动照片。
 
 ```text
-python <skill>/scripts/profile.py scan <固定素材根目录>
-python <skill>/scripts/profile.py init --assets <固定素材根目录> --archive <存档目录> --account <一句话定位>
-python <skill>/scripts/profile.py inspect <本次照片目录>
-python <skill>/scripts/profile.py --workspace <账号根目录> venue
-python <skill>/scripts/profile.py --workspace <账号根目录> venue <编号>
+python -B <skill>/scripts/profile.py show
+python -B <skill>/scripts/profile.py scan <仅品牌目录>
+python -B <skill>/scripts/profile.py init --output <输出根目录> --account <账号定位与受众> --logo <Logo> --ip <三视图> --preferences <偏好>
+python -B <skill>/scripts/profile.py inspect <本次对话提供的照片目录>
+python -B <skill>/scripts/profile.py voice
+python -B <skill>/scripts/profile.py venue
 ```
 
-`scan` 返回可解码的 Logo、三视图合图和成组正侧背视图。用户给出明确路径时，在 `init` 中传 `--logo <路径>` 和 `--ip <路径>`，即使素材位于单独的目录也可登记。分开三张时按正、侧、背各传一次 `--ip`。用户只给固定根目录时从中查找候选。同等候选只确认有歧义的路径。只有用户要求更新已有配置时加 `--replace`。已存在配置如路径失效，可用仍有效的值重建，只向用户补齐缺项。测试可在命令前加 `--workspace <测试根目录>`，与日常配置隔离。
+默认配置在用户主目录 `.xhs-note/config.json`。已有配置只补缺项，用户要求更新时保留其他字段，用 `init --replace`。可用 `--brand <品牌目录>` 代替明确品牌文件，只扫描该目录，不保存扫描根。分开的正侧背三张按顺序各传一次 `--ip`。可选的 `.xhs-note/voice.json` 存账号类型、叙述身份、表达偏好、避免、样本说明。显式指定 `--workspace <账号根目录>` 兼容已有本地配置，放在子命令前。
 
-`inspect` 列出目录内可用实拍、尺寸和打不开的文件。先选当页主图，再逐图登记「原片名 → 裁切后能指认的对象或动作 → 对应文字」。涉及展项名称或通用科普时，按[展项核验与科普补充](exhibit-research.md)登记场馆证据或公开出处。有三件展品就让文字顺序对应图的阅读顺序，使用已核实的对象名或可见部件区分。合成后从图回查现场陈述和科普的观察入口，确认每张辅图都提供当页的一条新信息。既有校徽、展区标识或横幅可以保留。后期新增官方 Logo 和 IP 仅用于 P1。
+初始化自动运行字体准备，旧配置首次排字也会按需下载。可用 `python -B <skill>/scripts/typography.py` 单独重试。固定来源为 Google Fonts 的 Noto Sans SC 和 lxgw 的 LXGW WenKai，按版本和 SHA-256 校验，缓存完好可离线使用。
+
+每次制作单独确认本次照片，用户已给出则不重复询问。缺失时只问本篇，不扫描历史目录。目录仅临时传参，禁止保存路径、原文件名或编号映射。inspect 返回内容编号和尺寸，本地查看与合成用 `profile.photo_index(root)` 在内存取得编号对应的文件。换电脑或重新提供同一文件仍可复核。仅收到附件时在会话内处理，原始输入不进入长期素材库。记录「原片编号 → 画面证据 → 对应文字」。原始路径不得写入中英文提示词、评估或工作记录。
 
 可选的 `venue` 按[展厅与项目格式](exhibit-research.md#可选的本地展厅资料)列出编号或校验并显示单份资料。缺省时不依赖展厅文件。先与原片核对，按[叙事流程](cycle.md#先排故事再写图上的字)定六页衔接并连读图上文字，之后再定稿合成。
 
@@ -47,7 +46,6 @@ IP 生成仅传已确认的三视图参考，并用文字交代活动场景、�
 ```json
 {
   "style": "study",
-  "photo_dir": "<本次实拍目录>",
   "cover_ip": "<当次生成的透明 IP 图层>",
   "pages": [
     {
@@ -55,32 +53,33 @@ IP 生成仅传已确认的三视图参考，并用文字交代活动场景、�
       "title": "<第一行>\n<强调行>",
       "caption": "<现场事实>",
       "photos": [
-        {"file": "<主图.jpg>", "focus": [0.5, 0.6]},
-        {"file": "<补充环境的另一张实拍.jpg>"}
+        {"file": "img-0123456789abcdef", "focus": [0.5, 0.6]},
+        {"file": "img-123456789abcdef0"}
       ]
     }
   ]
 }
 ```
 
-`photos` 按主图、辅图阅读顺序填写相对路径。`focus` 是归一化裁切焦点，合影和横幅用 `preserve: true` 保留原画幅。`label` 用于短图注。图位的 `box` 用画布百分数指定左、上、宽、高。`headline.box`、`body.box`、`brand.brand.box`、`brand.ip.box` 可试排标题、正文、Logo 和 IP。用 `cover_logo` 和 `cover_ip` 指向 P1 的品牌图层。
+`photos` 按主图、辅图阅读顺序填写 inspect 原片编号，单图 photo 也用编号。`focus` 是归一化裁切焦点，合影和横幅用 `preserve: true` 保留原画幅。`label` 用于短图注。图位的 `box` 用画布百分数指定左、上、宽、高。`headline.box`、`body.box`、`brand.brand.box`、`brand.ip.box` 可试排标题、正文、Logo 和 IP。用 `cover_logo` 和 `cover_ip` 指向 P1 的品牌图层。
 
 使用 `photos` 时，未指定 `layout` 会按主图横竖和照片数量选择试排起点。封面有 `lead` 上文下图或 `opening` 上图下文，内页有 `feature` 单图、`pair` 并列、`closing` 宽景带细节、`action` 动作、`arrival` 场景、`portrait` 纵向主图、`atlas` 或 `spread` 多图。预览名为 `preview-01.png` 等。仅在全部页面采用单图字段 `photo` 和 `layout` 的 `top/bottom/left/right` 时使用 Pillow 原生排版，封面另需指定像素坐标 `ip_box`。
 
-试排后只提取构图判断。例如“手势朝右，先看左侧动作再看右侧局部”。回到实拍决定实际图幅、裁切和标题位置，不把预设图框、坐标、样式或整套页序搬进成品。记录用过的示意与本页取舍，供[评估](evaluation.md)时对照。
+试排后只提取构图判断。例如“手势朝右，先看左侧动作再看右侧局部”。回到实拍决定实际图幅、裁切和标题位置，不把预设图框、坐标、样式或整套页序搬进成品。记录用过的示意与本页取舍。
 
 ```text
-python <skill>/scripts/render.py <job.json> <临时构图预览目录> --cover-only
-python <skill>/scripts/render.py <job.json> <临时构图预览目录>
+python -B <skill>/scripts/render.py --photos <本次照片目录> <job.json> <临时构图预览目录> --cover-only
+python -B <skill>/scripts/render.py --photos <本次照片目录> <job.json> <临时构图预览目录>
 ```
 
 ## 校验与归档
 
-绑定工作区使用 [cycle.py finish](cycle.md) 完成归档与版本同步，避免重复执行 publish。其他工作区独立交付时可对最终合成的九件套执行以下命令。
+绑定开发工作区使用 [cycle.py finish](cycle.md) 完成归档与版本同步，跳过独立 publish。
+独立使用时对最终九件套执行以下命令。
 
 ```text
-python <skill>/scripts/package.py check <临时包目录>
-python <skill>/scripts/package.py publish <临时包目录> --style study --topic <主题短名>
+python -B <skill>/scripts/package.py check <临时包目录>
+python -B <skill>/scripts/package.py publish <临时包目录> --style study --topic <主题短名>
 ```
 
 脚本接受在子命令或位置参数之前使用 `--workspace <路径>`。校验可独立运行。 `package.py publish` 只复制成品到本地存档目录。

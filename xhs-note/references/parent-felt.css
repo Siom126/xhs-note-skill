@@ -1,11 +1,13 @@
-/* 只给原有亲子构图加材质，版式继续由 composition.css 控制。 */
+/* 亲子系列只约定暖色和柔和触感，预览无需外部纹理图。 */
 .parent .page::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url("../assets/cream-wool-felt.png") center / 76cqw auto repeat;
-  filter: grayscale(1) contrast(1.35);
+  background:
+    repeating-linear-gradient(33deg,#d5a56e25 0 .08cqw,transparent .1cqw .54cqw),
+    repeating-linear-gradient(-61deg,#dbb79521 0 .09cqw,transparent .12cqw .73cqw),
+    radial-gradient(ellipse at 22% 20%,#fff9eb,#efdfc4);
   mix-blend-mode: multiply;
   opacity: .72;
 }
@@ -81,7 +83,7 @@
 .parent :is(.action, .portrait)::after {
   width: 7.5cqw;
   aspect-ratio: 1;
-  background: linear-gradient(135deg, #ffd486ba, #e0964cbf), url("../assets/cream-wool-felt.png") center / 20cqw;
+  background: linear-gradient(135deg, #ffd486, #e0964c);
   clip-path: polygon(50% 0, 62% 32%, 100% 36%, 71% 61%, 79% 100%, 50% 79%, 19% 100%, 28% 62%, 0 36%, 37% 32%);
 }
 

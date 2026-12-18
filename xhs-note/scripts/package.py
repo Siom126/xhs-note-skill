@@ -166,7 +166,7 @@ def topic_slug(topic):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", default=".")
+    parser.add_argument("--workspace")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check").add_argument("package")
     publishing = sub.add_parser("publish")

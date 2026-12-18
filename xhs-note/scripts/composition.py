@@ -58,7 +58,9 @@ def bounds(item, label):
     return f"inset:auto;left:{x}%;top:{y}%;width:{w}%;height:{h}%;"
 
 
-def page_html(page, photo_dir, style, logo, ip):
+def page_html(page, photo_map, style, logo, ip):
+    from typography import check_text, roles, title_role
+    specs = roles(style)
     photos = page.get("photos")
     if not isinstance(photos, list) or not 1 <= len(photos) <= 4:
         raise ValueError(f"P{page['n']} 试排需要 1–4 张实拍")
@@ -66,10 +68,9 @@ def page_html(page, photo_dir, style, logo, ip):
     for slot, photo in zip("abcd", photos):
         if not isinstance(photo, dict) or not isinstance(photo.get("file"), str):
             raise ValueError("每个照片位置需要 file")
-        relative = Path(photo["file"])
-        path = (photo_dir / relative).resolve(strict=True)
-        if relative.is_absolute() or not path.is_relative_to(photo_dir) or not path.is_file():
-            raise ValueError("照片必须来自本次活动目录")
+        path = photo_map.get(photo["file"])
+        if path is None:
+            raise ValueError("file 须为本次 inspect 返回的原片编号")
         focus = photo.get("focus", [0.5, 0.5])
         if not isinstance(focus, list) or len(focus)!=2 or not all(
             type(v) in (int, float) and 0 <= v <= 1 for v in focus
@@ -86,6 +87,8 @@ def page_html(page, photo_dir, style, logo, ip):
         label = photo.get("label", "")
         if not isinstance(label, str):
             raise ValueError("照片 label 需要文字")
+        if label.strip():
+            check_text(label, specs["标注"][0], "标注")
         annotation = f'<figcaption>{escape(label)}</figcaption>' if label.strip() else ""
         figures.append(
             f'<figure class="pic {slot}" style="{bounds(photo, "photo")}">'
@@ -102,18 +105,22 @@ def page_html(page, photo_dir, style, logo, ip):
     caption = page.get("caption", "")
     if not isinstance(title, str) or not title.strip() or not isinstance(caption, str):
         raise ValueError("title 需要非空标题，caption 需要文字")
+    role = title_role(page, style)
+    check_text(title, specs[role][0], "标题")
+    if caption:
+        check_text(caption, specs["说明"][0], "说明")
     lines = title.splitlines()
     if len(lines)>2:
         raise ValueError("标题最多两行，可用换行指定强调行")
     headline = "<span>"+escape(lines[0])+"</span>"
     if len(lines)==2:
         headline += "<em>"+escape(lines[1])+"</em>"
-    return (f'<div class="frame" data-series="{escape(style)}"><article class="page {layout}">'
+    return (f'<div class="frame" data-role="{role}" data-series="{escape(style)}"><article class="page {layout}">'
             + "".join(figures) + brand + f'<h2 class="title" style="{bounds(page.get("headline",{}),"headline")}">{headline}</h2>'
             + f'<p class="copy" style="{bounds(page.get("body",{}),"body")}">{escape(caption)}</p></article></div>')
 
 
-def export_pages(pages, photo_dir, style, logo, ip, output):
+def export_pages(pages, photo_map, style, logo, ip, output):
     try:
         import pypdfium2 as pdfium
     except ImportError as exc:
@@ -129,11 +136,23 @@ def export_pages(pages, photo_dir, style, logo, ip, output):
         raise ValueError("需要本地 Chromium/Chrome/Edge，可用 XHS_BROWSER 指定程序路径")
     references = Path(__file__).resolve().parents[1] / "references"
     css = (references / "composition.css").read_text(encoding="utf8")
+    from typography import SANS, KAI, roles
+    specs = roles(style)
+    css += f"""
+    @font-face {{font-family:NoteSC;src:url("{SANS.as_uri()}");font-weight:100 900}}
+    .frame {{font-family:NoteSC;font-synthesis:none}}
+    .frame .title {{font-size:80px;font-weight:{specs["标题"][0]}}}
+    .frame[data-role="封面"] .title {{font-size:100px;font-weight:{specs["封面"][0]}}}
+    @font-face {{font-family:NoteKai;src:url("{KAI.as_uri()}")}}
+    .frame[data-role="亲子短句"] .title {{font-family:NoteKai;font-weight:400}}
+    .frame .copy {{font-size:36px;font-weight:{specs["说明"][0]}}}
+    .frame .pic figcaption {{font-size:32px;font-weight:{specs["标注"][0]}}}
+    """
     common = ('@page{size:1080px 1440px;margin:0}*{box-sizing:border-box}body{margin:0;'
-              'font:15px/1.5 "Microsoft YaHei",sans-serif;print-color-adjust:exact}'
+              'font-size:15px;line-height:1.5;print-color-adjust:exact}'
               '.frame{width:1080px;break-inside:avoid}.frame+.frame{break-before:page}')
     logo_uri, ip_uri = image_uri(logo, "PNG"), image_uri(ip, "PNG")
-    html = "".join(page_html(page, photo_dir, style, logo_uri, ip_uri) for page in pages)
+    html = "".join(page_html(page, photo_map, style, logo_uri, ip_uri) for page in pages)
     with TemporaryDirectory(dir=output.parent) as temp:
         folder = Path(temp)
         document = folder/"note.html"

@@ -1,7 +1,6 @@
 """Keep local note packages separate from versioned skill source."""
 
 import argparse
-import csv
 import hashlib
 import json
 import os
@@ -13,13 +12,13 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import evaluate
+from workflow import check_shots, check_story, init_tables
 from package import publish, topic_slug
 from profile import load_profile, load_voice, style_id, venue_profile
 
 
 REPO = Path(__file__).resolve().parents[2]
 FOLDERS = {"parent": "亲子研学", "news": "AI教育科技资讯", "study": "研学活动记录"}
-SHOT_FIELDS = ("页码", "体验项目", "镜头编号", "原片相对路径", "新增信息")
 # Explicit list: no personal samples, output folders, local paths or images.
 SOURCES = tuple("xhs-note/" + name for name in (
     "SKILL.md", "agents/openai.yaml",
@@ -27,8 +26,9 @@ SOURCES = tuple("xhs-note/" + name for name in (
     "references/evaluation.md",
     "references/evaluation-template.md", "references/exhibit-research.md",
     "references/production.md", "references/rules.md", "references/styles.md",
-    "references/cycle.md", "scripts/composition.py", "scripts/evaluate.py",
-    "scripts/package.py", "scripts/profile.py", "scripts/render.py", "scripts/cycle.py",
+    "references/cycle.md", "scripts/composition.py", "scripts/evaluate.py", "scripts/typography.py",
+    "scripts/workflow.py", "scripts/package.py", "scripts/profile.py", "scripts/render.py", "scripts/cycle.py",
+    "references/parent-felt.css",
 ))
 
 
@@ -43,11 +43,13 @@ def git(*args):
 
 
 def destination():
-    path = Path(git("config", "--local", "--get", "xhs.outputRoot")).resolve(strict=True)
-    if path == REPO or REPO in path.parents or not path.is_dir():
+    # Prefer this project's account over an unrelated system-wide installation.
+    bound = git("config", "--local", "--default", "", "--get", "xhs.outputRoot")
+    workspace = Path(bound).resolve(strict=True) if bound else None
+    profile = load_profile(workspace)
+    path = Path(profile.get("output_root") or Path(profile["archive_dir"]).parent).resolve(strict=True)
+    if path.is_relative_to(REPO) or not path.is_dir():
         raise ValueError("输出目录必须独立于 Skill 仓库")
-    if Path(load_profile(path)["archive_dir"]).resolve() != path / "02_试稿":
-        raise ValueError("账号存档目录与桌面项目的 02_试稿 不符")
     return path
 
 
@@ -95,96 +97,9 @@ def paths(root, style, name):
     return result
 
 
-def check_shots(path):
-    """Check the maker's page-to-shot log. Visual identity and facts still need review."""
-    pages, illustrated, photos = set(), set(), set()
-    files, projects = {}, {}
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        rows = csv.reader(stream, delimiter="\t")
-        if tuple(next(rows, [])) != SHOT_FIELDS:
-            raise ValueError("选片表表头应为 " + "、".join(SHOT_FIELDS))
-        for line, row in enumerate(rows, 2):
-            if not row:
-                continue
-            if len(row) != len(SHOT_FIELDS) or not all(v.strip() for v in row):
-                raise ValueError(f"选片表第 {line} 行请填满五列，空缺的项目或纯图解图位用 -")
-            page, project, shot, name, detail = (v.strip() for v in row)
-            if not re.fullmatch(r"[Pp]?0?[1-6]", page) or detail == "-":
-                raise ValueError(f"选片表第 {line} 行需要 01–06 页码和新增信息")
-            n = int(page[-1])
-            pages.add(n)
-            if shot == name == project == "-":
-                illustrated.add(n)
-                continue
-            source = Path(name.replace("\\", "/"))
-            if shot == "-" or name == "-" or source.anchor or ".." in source.parts or not source.suffix:
-                raise ValueError(f"选片表第 {line} 行需要镜头编号和原片相对路径")
-            photos.add(n)
-            shot = shot.casefold()
-            if files.setdefault(source.as_posix().casefold(), shot) != shot:
-                raise ValueError(f"选片表第 {line} 行同一原片需要沿用同一镜头编号")
-            if project != "-":
-                project = project.casefold()
-                if projects.setdefault(shot, project) != project:
-                    raise ValueError(f"选片表第 {line} 行同一镜头不能拆算多个项目")
-    if len(pages) != 6 or illustrated & photos:
-        raise ValueError("选片表须覆盖六页，有实拍的页面不登记为纯图解页")
-    count, topics = len(set(files.values())), len(set(projects.values()))
-    summary = f"独立实拍 {count} 张，实拍 {len(photos)} 页，纯图解 {len(illustrated)} 页，体验项目 {topics} 个"
-    if count < 4 or topics < 2:
-        raise ValueError(summary + "。请从同场补选，至少 4 个独立镜头和 2 个有实拍证据的体验项目")
-    return summary
-
-
-def story_template():
-    pages = [{"页码": f"{n:02}", "画面与进展": "",
-              "转入下页" if n < 6 else "回扣开篇": "", "图上文字": ""} for n in range(1, 7)]
-    return {"整场叙事": "", "六页": pages}
-
-
-def check_story(path, outline_only=False):
-    """Check structure only. Review the actual turns and tone on exported images."""
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
-
-    def filled(value):
-        return isinstance(value, str) and value.strip() not in {"", "-", "待填", "待定", "…"}
-
-    if not isinstance(data, dict) or not filled(data.get("整场叙事")):
-        raise ValueError("请先写整场叙事，交代从哪里开始、经历什么变化、落在哪里")
-    pages = data.get("六页")
-    if not isinstance(pages, list) or len(pages) != 6:
-        raise ValueError("叙事表需要按顺序写满六页")
-    lines = [data["整场叙事"]]
-    if data.get("账号口吻"):
-        lines.insert(0, json.dumps(data["账号口吻"], ensure_ascii=False))
-    for page, sample in zip(pages, story_template()["六页"]):
-        n = sample["页码"]
-        if not isinstance(page, dict) or page.get("页码") != n:
-            raise ValueError(f"叙事表第 {n} 页缺失或顺序有误")
-        for key in sample:
-            if key != "图上文字" and not filled(page.get(key)):
-                raise ValueError(f"叙事表第 {n} 页请填写{key}")
-        if outline_only:
-            turn = "回扣开篇" if n == "06" else "转入下页"
-            lines.append(f'{n} {page["画面与进展"]}  →  {page[turn]}')
-            continue
-        caption = page.get("图上文字", "")
-        if n != "01" and caption is None:
-            if not filled(page.get("留白理由")):
-                raise ValueError(f"第 {n} 页无新增文字，请填写留白理由")
-            caption = "〔无新增文字〕" + page["留白理由"]
-        if not filled(caption):
-            raise ValueError(f"叙事表第 {n} 页请填写图上文字")
-        lines.append(f"{n} {caption}")
-    return "\n".join(lines)
-
-
 def start(root, style, topic, day, venue=None):
     context = venue_profile(root, venue) if venue is not None else None
-    story = story_template()
     voice = load_voice(root)
-    if voice:
-        story["账号口吻"] = voice
     base = git("rev-parse", "HEAD")
     state = {"style": style, "base": base, "source": source_digest()}
     prefix = f"{day}_{topic_slug(topic)}"
@@ -200,8 +115,7 @@ def start(root, style, topic, day, venue=None):
                 pass
         n += 1
     (work / "待交付").mkdir()
-    (work / "选片表.tsv").write_text("\t".join(SHOT_FIELDS) + "\n", encoding="utf-8-sig")
-    (work / "叙事.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    init_tables(work, style, voice)
     if context is not None:
         (work / "展厅与项目.json").write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
         state["venue"] = venue
@@ -303,6 +217,9 @@ def finish(root, ident):
         state["coverage"] = check_shots(work / "选片表.tsv")
         print("按选片记录核对", state["coverage"])
     if state.get("story_log"):
+        story = json.loads((work / "叙事.json").read_text(encoding="utf-8-sig"))
+        if story.get("字体系列") != style:
+            raise ValueError("叙事表字体系列与本轮不一致")
         print("六页文案连读", check_story(work / "叙事.json"), sep="\n")
     source = work / "待交付"
     digest = fingerprint(source)
@@ -322,6 +239,8 @@ def finish(root, ident):
         if evaluate.prepare(note, review, style):
             raise ValueError("评估预检失败")
     record = (review / "review.md").read_text(encoding="utf-8-sig")
+    if not all((review / file).is_file() for file in ("evaluation.md", "evaluation-template.md")):
+        raise ValueError("本轮缺少评估标准或模板快照")
     if f"九件套指纹　`{digest}`" not in record or not (review / "preview.html").is_file():
         raise ValueError("评估记录不完整或指纹不匹配")
     save(work, state, "已归档，待同步")

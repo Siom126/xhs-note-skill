@@ -84,6 +84,17 @@ def prepare(root, out, style):
     record = re.sub(r"\{\{([^}]+)\}\}", lambda m: fields[m[1]], template)
     html = preview(root)
     out.mkdir(parents=True)
+    # Keep the rubric used for this review. Only its template is local to the snapshot.
+    def reference(match):
+        file, _, anchor = match[1].partition("#")
+        if file == TEMPLATE.name or not file or ":" in file:
+            return match[0]
+        uri = (TEMPLATE.parent / file).resolve().as_uri()
+        return "](" + uri + ("#" + anchor if anchor else "") + ")"
+
+    rubric = TEMPLATE.with_name("evaluation.md").read_text(encoding="utf-8")
+    (out / "evaluation.md").write_text(re.sub(r"\]\(([^)]+)\)", reference, rubric), encoding="utf-8")
+    (out / TEMPLATE.name).write_text(template, encoding="utf-8")
     (out / "review.md").write_text(record, encoding="utf-8")
     (out / "preview.html").write_text(html, encoding="utf-8")
     print(out / "review.md", out / "preview.html", fields["预检"], sep="\n")
